@@ -339,24 +339,57 @@ h1.hero-title{
 .mission-card:hover::before{opacity:1;}
 .mission-card.hidden{display:none;}
 .mission-top{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:20px;position:relative;z-index:1;}
+/* Find this existing block and replace it with the new one below */
 .mission-icon{
-  position:relative;width:58px;height:58px;border-radius:17px;
-  display:grid;place-items:center;overflow:hidden;
+  position:relative;
+  width:62px;
+  height:62px;
+  border-radius:17px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:10px;                     /* keeps image smaller than the box */
   background:linear-gradient(145deg, var(--accent), color-mix(in srgb, var(--accent) 72%, #000));
-  color:#fff;
-  box-shadow:0 14px 30px -10px var(--accent), 0 1px 0 rgba(255,255,255,.4) inset, 0 -1px 0 rgba(0,0,0,.25) inset;
+  box-shadow:
+    0 14px 30px -10px var(--accent),
+    0 1px 0 rgba(255,255,255,.4) inset,
+    0 -1px 0 rgba(0,0,0,.25) inset;
   flex-shrink:0;
+  overflow:hidden;
 }
+
 .mission-img{
-  width:100%;height:100%;object-fit:cover;display:block;border-radius:inherit;
+  width:64%;
+  height:64%;
+  max-width:38px;
+  max-height:38px;
+  object-fit:contain;               /* never crops or stretches */
+  display:block;
+  border-radius:8px;
+  filter:drop-shadow(0 2px 5px rgba(0,0,0,.32));
 }
-/* Hide broken icon when src is empty until user adds real image */
-.mission-img[src=""]{display:none;}
+
+/* Hide broken/empty placeholder until you add real images */
+.mission-img[src=""]{
+  display:none;
+}
+
 .mission-crown{
-  position:absolute;right:3px;bottom:3px;width:20px;height:20px;border-radius:50%;
-  background:#0d0f16;border:1px solid rgba(255,255,255,.22);
-  display:grid;place-items:center;font-size:11px;line-height:1;color:#ffd166;
-  box-shadow:0 4px 10px rgba(0,0,0,.45);z-index:2;
+  position:absolute;
+  right:3px;
+  bottom:3px;
+  width:20px;
+  height:20px;
+  border-radius:50%;
+  background:#0d0f16;
+  border:1px solid rgba(255,255,255,.22);
+  display:grid;
+  place-items:center;
+  font-size:11px;
+  line-height:1;
+  color:#ffd166;
+  box-shadow:0 4px 10px rgba(0,0,0,.45);
+  z-index:2;
 }
 .mission-badges{display:flex;gap:6px;}
 .badge-cat{font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:5px 10px;border-radius:100px;background:rgba(255,255,255,.055);border:1px solid var(--line);color:var(--muted);}
