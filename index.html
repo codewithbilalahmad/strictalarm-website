@@ -312,7 +312,7 @@ h1.hero-title{
 .step h3{font-size:1.06rem;font-weight:700;margin-bottom:9px;}
 .step p{font-size:.92rem;color:var(--muted);line-height:1.62;}
 
-/* ============ MISSIONS SHOWCASE (EMPTY IMG PLACEHOLDERS) ============ */
+/* ============ MISSIONS SHOWCASE ============ */
 .missions{background:linear-gradient(180deg,transparent,rgba(88,116,255,.045),transparent);}
 .mission-toolbar{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:36px;}
 .filter-btn{
@@ -339,7 +339,7 @@ h1.hero-title{
 .mission-card:hover::before{opacity:1;}
 .mission-card.hidden{display:none;}
 .mission-top{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:20px;position:relative;z-index:1;}
-/* Find this existing block and replace it with the new one below */
+
 .mission-icon{
   position:relative;
   width:62px;
@@ -369,7 +369,7 @@ h1.hero-title{
   filter:drop-shadow(0 2px 5px rgba(0,0,0,.32));
 }
 
-/* Hide broken/empty placeholder until you add real images */
+/* Hide broken/empty placeholder until real images are added */
 .mission-img[src=""]{
   display:none;
 }
@@ -561,7 +561,7 @@ h1.hero-title{
 .lightbox-caption h4{font-size:1.1rem;font-weight:700;color:#fff;}
 .lightbox-caption p{font-size:.86rem;color:var(--muted);margin-top:4px;}
 
-/* ============ WAKE UP CHECK — PERFECTED ACTIVE GUARD CARD ============ */
+/* ============ WAKE UP CHECK — ACTIVE GUARD CARD ============ */
 .wakeup-section{position:relative;overflow:hidden;}
 .wakeup-section::before{
   content:'';position:absolute;inset:0;
@@ -600,7 +600,6 @@ h1.hero-title{
 .preset-pill:hover{color:#fff;border-color:rgba(255,255,255,.25);}
 .preset-pill.active{background:linear-gradient(135deg,var(--amber),var(--amber-2));color:#1a1004;border-color:transparent;box-shadow:0 8px 20px -8px rgba(255,140,46,.85);}
 
-/* Active Guard Card */
 .wakeup-stage{
   position:relative;
   background:
@@ -650,14 +649,12 @@ h1.hero-title{
   padding:6px 13px;border-radius:100px;white-space:nowrap;
 }
 
-/* Balanced body: dial card + guard flow */
 .stage-body{
   position:relative;z-index:1;
   display:grid;grid-template-columns:256px 1fr;gap:22px;align-items:stretch;
 }
 @media (max-width:900px){ .stage-body{grid-template-columns:1fr;} }
 
-/* Left: Countdown Dial Card */
 .dial-card{
   display:flex;flex-direction:column;align-items:center;justify-content:center;
   padding:20px 16px 16px;border-radius:22px;
@@ -716,7 +713,6 @@ h1.hero-title{
   width:100%;text-align:center;font-size:.76rem;color:var(--muted);line-height:1.45;
 }
 
-/* Right: Guard Flow Steps */
 .guard-flow{display:flex;flex-direction:column;justify-content:center;min-width:0;}
 .guard-flow-head{margin-bottom:16px;}
 .guard-flow-head h4{font-size:1.02rem;font-weight:700;color:#fff;margin-bottom:5px;}
@@ -846,6 +842,214 @@ details.faq summary::after{content:'';flex-shrink:0;width:14px;height:14px;backg
 details.faq[open] summary::after{transform:rotate(135deg);}
 .faq-body{padding:0 0 22px;font-size:.95rem;color:var(--muted);line-height:1.7;max-width:65ch;}
 
+/* ============ SUPPORT SECTION (NEW) ============ */
+.support-section{
+  position:relative;
+  overflow:hidden;
+  background:linear-gradient(180deg, transparent, rgba(255,176,46,.045) 55%, transparent);
+}
+.support-section::before{
+  content:'';position:absolute;inset:0;pointer-events:none;
+  background:
+    radial-gradient(46% 50% at 50% 42%, rgba(255,176,46,.16) 0%, transparent 68%),
+    radial-gradient(35% 40% at 18% 78%, rgba(108,116,246,.09) 0%, transparent 70%);
+}
+.support-inner{position:relative;z-index:2;}
+.support-card{
+  position:relative;
+  max-width:640px;
+  margin:44px auto 0;
+  background:
+    radial-gradient(120% 90% at 50% 0%, rgba(255,176,46,.13) 0%, transparent 58%),
+    linear-gradient(180deg, var(--surface-2) 0%, var(--surface) 100%);
+  border:1px solid rgba(255,176,46,.32);
+  border-radius:28px;
+  padding:38px 32px 32px;
+  text-align:center;
+  box-shadow:
+    0 42px 100px -50px rgba(255,140,46,.75),
+    0 0 0 1px rgba(255,255,255,.03) inset,
+    0 1px 0 rgba(255,255,255,.1) inset;
+  overflow:hidden;
+}
+@media (max-width:520px){ .support-card{padding:28px 18px 24px;border-radius:24px;} }
+
+.support-orb{
+  position:absolute;
+  top:-90px;left:50%;transform:translateX(-50%);
+  width:300px;height:200px;
+  background:radial-gradient(ellipse, rgba(255,140,46,.32), transparent 70%);
+  filter:blur(32px);
+  pointer-events:none;
+}
+.support-icon{
+  position:relative;z-index:1;
+  width:62px;height:62px;border-radius:18px;
+  margin:0 auto 18px;
+  display:grid;place-items:center;
+  background:linear-gradient(140deg,var(--amber),var(--amber-2));
+  color:#1a1004;
+  box-shadow:
+    0 16px 34px -12px rgba(255,140,46,.9),
+    0 1px 0 rgba(255,255,255,.55) inset;
+}
+.support-icon svg{width:28px;height:28px;}
+
+.support-card h3{
+  position:relative;z-index:1;
+  font-size:clamp(1.35rem,2.6vw,1.7rem);
+  font-weight:800;
+  letter-spacing:-.02em;
+  margin-bottom:10px;
+}
+.support-card > p{
+  position:relative;z-index:1;
+  color:var(--muted);
+  font-size:.95rem;
+  max-width:44ch;
+  margin:0 auto;
+  line-height:1.65;
+}
+
+.support-email-row{
+  position:relative;z-index:1;
+  margin-top:24px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:10px;
+  flex-wrap:wrap;
+}
+.support-email-box{
+  display:inline-flex;
+  align-items:center;
+  gap:10px;
+  min-width:0;
+  padding:13px 18px;
+  border-radius:14px;
+  background:rgba(0,0,0,.32);
+  border:1px solid rgba(255,255,255,.12);
+  box-shadow:0 1px 0 rgba(255,255,255,.07) inset;
+  font-family:var(--font-head);
+  font-weight:600;
+  font-size:.95rem;
+  color:#fff;
+  letter-spacing:-.005em;
+}
+.support-email-box svg{
+  width:17px;height:17px;
+  color:var(--amber);
+  flex-shrink:0;
+}
+.support-email-text{
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+  max-width:34ch;
+}
+@media (max-width:480px){
+  .support-email-box{width:100%;justify-content:center;font-size:.87rem;}
+  .support-copy-btn{width:100%;}
+}
+
+.support-copy-btn{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  padding:13px 20px;
+  border-radius:14px;
+  font-family:var(--font-head);
+  font-size:.87rem;
+  font-weight:700;
+  background:linear-gradient(135deg, var(--amber), var(--amber-2));
+  color:#1a1004;
+  box-shadow:
+    0 10px 26px -10px rgba(255,140,46,.9),
+    0 1px 0 rgba(255,255,255,.5) inset;
+  transition:transform .2s cubic-bezier(.2,.7,.3,1), box-shadow .25s ease, background .25s ease;
+  white-space:nowrap;
+}
+.support-copy-btn:hover{
+  transform:translateY(-2px);
+  box-shadow:
+    0 14px 34px -10px rgba(255,140,46,1),
+    0 1px 0 rgba(255,255,255,.6) inset;
+}
+.support-copy-btn:active{transform:translateY(0) scale(.98);}
+.support-copy-btn svg{width:16px;height:16px;flex-shrink:0;}
+.support-copy-btn.copied{
+  background:linear-gradient(135deg,#4ade80,#22c55e);
+  box-shadow:0 10px 26px -10px rgba(74,222,128,.85);
+}
+
+.support-footnote{
+  position:relative;z-index:1;
+  margin-top:18px;
+  font-size:.8rem;
+  color:rgba(148,160,186,.85);
+  display:inline-flex;
+  align-items:center;
+  gap:7px;
+}
+.support-footnote svg{width:13px;height:13px;color:#4ade80;flex-shrink:0;}
+
+/* ============ TOAST NOTIFICATION ============ */
+.toast{
+  position:fixed;
+  left:50%;
+  bottom:28px;
+  z-index:400;
+  transform:translate(-50%, 24px) scale(.96);
+  opacity:0;
+  pointer-events:none;
+  display:flex;
+  align-items:center;
+  gap:12px;
+  padding:13px 20px 13px 14px;
+  border-radius:16px;
+  background:rgba(14,17,26,.96);
+  border:1px solid rgba(74,222,128,.4);
+  box-shadow:
+    0 24px 60px -18px rgba(0,0,0,.98),
+    0 0 32px -12px rgba(74,222,128,.5),
+    0 1px 0 rgba(255,255,255,.12) inset;
+  backdrop-filter:blur(14px);
+  -webkit-backdrop-filter:blur(14px);
+  transition:transform .35s cubic-bezier(.2,.8,.25,1), opacity .3s ease;
+  max-width:calc(100vw - 32px);
+}
+.toast.show{
+  opacity:1;
+  transform:translate(-50%, 0) scale(1);
+}
+.toast-icon{
+  width:34px;height:34px;
+  border-radius:11px;
+  flex-shrink:0;
+  display:grid;place-items:center;
+  background:linear-gradient(140deg,#4ade80,#16a34a);
+  color:#05130a;
+  box-shadow:0 8px 20px -8px rgba(74,222,128,.9);
+}
+.toast-icon svg{width:18px;height:18px;}
+.toast-text{display:flex;flex-direction:column;line-height:1.25;text-align:left;}
+.toast-text strong{
+  font-family:var(--font-head);
+  font-size:.9rem;
+  font-weight:700;
+  color:#fff;
+}
+.toast-text span{
+  font-size:.76rem;
+  color:var(--muted);
+  margin-top:1px;
+}
+@media (max-width:420px){
+  .toast{bottom:16px;padding:11px 16px 11px 12px;gap:10px;}
+  .toast-icon{width:30px;height:30px;}
+}
+
 /* ============ FINAL CTA ============ */
 .final{position:relative;overflow:hidden;padding:116px 0 126px;text-align:center;}
 .final::before{content:'';position:absolute;inset:0;background:radial-gradient(70% 90% at 50% 118%, rgba(255,122,47,.36) 0%, rgba(255,176,46,.10) 40%, transparent 72%);pointer-events:none;}
@@ -893,6 +1097,7 @@ footer{border-top:1px solid var(--line);padding:42px 0;background:rgba(0,0,0,.38
       <a href="#wakeupcheck">Wake Up Check</a>
       <a href="#pricing">Pricing</a>
       <a href="#faq">FAQ</a>
+      <a href="#support">Support</a>
     </nav>
     <a class="btn btn-primary nav-cta" href="#download">Get the app</a>
   </div>
@@ -1058,7 +1263,7 @@ footer{border-top:1px solid var(--line);padding:42px 0;background:rgba(0,0,0,.38
   </div>
 </section>
 
-<!-- ================= ALL 9 MISSIONS (EMPTY IMG PLACEHOLDERS) ================= -->
+<!-- ================= ALL 9 MISSIONS ================= -->
 <section class="missions section-pad" id="missions">
   <div class="wrap">
     <div class="center reveal">
@@ -1340,7 +1545,7 @@ footer{border-top:1px solid var(--line);padding:42px 0;background:rgba(0,0,0,.38
   </div>
 </div>
 
-<!-- ================= PERFECTED WAKE UP CHECK / ACTIVE GUARD CARD ================= -->
+<!-- ================= WAKE UP CHECK / ACTIVE GUARD CARD ================= -->
 <section class="wakeup-section section-pad" id="wakeupcheck">
   <div class="wrap wakeup-grid">
     <div class="wakeup-copy reveal">
@@ -1606,6 +1811,57 @@ footer{border-top:1px solid var(--line);padding:42px 0;background:rgba(0,0,0,.38
   </div>
 </section>
 
+<!-- ================= SUPPORT SECTION (NEW) ================= -->
+<section class="support-section section-pad" id="support">
+  <div class="wrap support-inner">
+    <div class="center reveal">
+      <span class="eyebrow">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H8l-4 3V7a2 2 0 0 1 2-2Z"/></svg>
+        Support
+      </span>
+      <h2 class="section-title">Need help? We've got you.</h2>
+      <p class="section-sub">Questions about missions, permissions, or premium? Reach out directly — we usually reply fast.</p>
+    </div>
+
+    <div class="support-card reveal" style="--d:120ms">
+      <div class="support-orb" aria-hidden="true"></div>
+
+      <div class="support-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="5" width="18" height="14" rx="3"/>
+          <path d="m4.5 7 7.5 5.5L19.5 7"/>
+        </svg>
+      </div>
+
+      <h3>Email StrictAlarm Support</h3>
+      <p>Tap copy and paste our email into your mail app — include your phone model and a short note if possible.</p>
+
+      <div class="support-email-row">
+        <span class="support-email-box">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="5" width="18" height="14" rx="3"/>
+            <path d="m4.5 7 7.5 5.5L19.5 7"/>
+          </svg>
+          <span class="support-email-text" id="supportEmailText">mbilal10388@gmail.com</span>
+        </span>
+
+        <button class="support-copy-btn" id="copyEmailBtn" type="button" aria-label="Copy support email address">
+          <svg id="copyIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="9" y="9" width="11" height="11" rx="2.2"/>
+            <path d="M5 15V6a2 2 0 0 1 2-2h9"/>
+          </svg>
+          <span id="copyBtnLabel">Copy Email</span>
+        </button>
+      </div>
+
+      <span class="support-footnote">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+        One click copies the address to your clipboard
+      </span>
+    </div>
+  </div>
+</section>
+
 <!-- ================= FINAL CTA ================= -->
 <section class="final" id="download">
   <div class="wrap final-inner">
@@ -1630,11 +1886,25 @@ footer{border-top:1px solid var(--line);padding:42px 0;background:rgba(0,0,0,.38
     <nav class="footer-links" aria-label="Footer navigation">
       <a href="https://codewithbilalahmad.github.io/strictalarm-privacy-policy/">Privacy Policy</a>
       <a href="https://codewithbilalahmad.github.io/strictalarm-terms-of-service/">Terms</a>
+      <a href="#support">Support</a>
       <a href="mailto:mbilal10388@gmail.com">Contact</a>
     </nav>
     <p class="footer-copy">© 2026 StrictAlarm · Built by Muhammad Bilal</p>
   </div>
 </footer>
+
+<!-- ================= TOAST NOTIFICATION ================= -->
+<div class="toast" id="copyToast" role="status" aria-live="polite" aria-atomic="true">
+  <span class="toast-icon" aria-hidden="true">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M20 6 9 17l-5-5"/>
+    </svg>
+  </span>
+  <span class="toast-text">
+    <strong>Email Copied!</strong>
+    <span id="toastEmail">mbilal10388@gmail.com</span>
+  </span>
+</div>
 
 <script>
 /* Header shadow on scroll */
@@ -1732,7 +2002,7 @@ async function autoDetectCurrency() {
 
 autoDetectCurrency();
 
-/* Mission filter */
+/* ============ MISSION FILTER ============ */
 const filterBtns = document.querySelectorAll('.filter-btn');
 const missionCards = document.querySelectorAll('#missionGrid .mission-card');
 filterBtns.forEach(btn => {
@@ -1994,13 +2264,75 @@ windowBtns.forEach(btn => {
 
 startLiveTimer();
 
-/* Only one FAQ open at a time */
+/* ============ FAQ ACCORDION ============ */
 const faqs = document.querySelectorAll('details.faq');
 faqs.forEach(faq => {
   faq.addEventListener('toggle', () => {
     if (faq.open) faqs.forEach(other => { if (other !== faq) other.open = false; });
   });
 });
+
+/* ============ SUPPORT EMAIL COPY + TOAST ============ */
+const SUPPORT_EMAIL = 'mbilal10388@gmail.com';
+const copyEmailBtn = document.getElementById('copyEmailBtn');
+const copyBtnLabel = document.getElementById('copyBtnLabel');
+const copyIcon = document.getElementById('copyIcon');
+const copyToast = document.getElementById('copyToast');
+const toastEmail = document.getElementById('toastEmail');
+
+let toastTimer = null;
+let btnResetTimer = null;
+
+function showCopyToast() {
+  if (toastEmail) toastEmail.textContent = SUPPORT_EMAIL;
+  copyToast.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => {
+    copyToast.classList.remove('show');
+  }, 2400);
+}
+
+function setCopiedState() {
+  copyEmailBtn.classList.add('copied');
+  copyBtnLabel.textContent = 'Copied!';
+  copyIcon.innerHTML = '<path d="M20 6 9 17l-5-5"/>';
+
+  clearTimeout(btnResetTimer);
+  btnResetTimer = setTimeout(() => {
+    copyEmailBtn.classList.remove('copied');
+    copyBtnLabel.textContent = 'Copy Email';
+    copyIcon.innerHTML = '<rect x="9" y="9" width="11" height="11" rx="2.2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/>';
+  }, 2000);
+}
+
+async function copySupportEmail() {
+  try {
+    if (navigator.clipboard && window.isSecureContext) {
+      await navigator.clipboard.writeText(SUPPORT_EMAIL);
+    } else {
+      // Fallback for non-HTTPS / older browsers
+      const ta = document.createElement('textarea');
+      ta.value = SUPPORT_EMAIL;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.left = '-9999px';
+      ta.style.top = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      ta.setSelectionRange(0, ta.value.length);
+      const ok = document.execCommand('copy');
+      document.body.removeChild(ta);
+      if (!ok) throw new Error('execCommand copy failed');
+    }
+    setCopiedState();
+    showCopyToast();
+  } catch (err) {
+    // Last-resort prompt fallback
+    window.prompt('Copy this email:', SUPPORT_EMAIL);
+  }
+}
+
+copyEmailBtn.addEventListener('click', copySupportEmail);
 </script>
 </body>
 </html>
