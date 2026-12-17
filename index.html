@@ -6,6 +6,7 @@
 <title>StrictAlarm — Wake up. No snooze. No excuses.</title>
 <meta name="description" content="StrictAlarm is the alarm that makes sure you're actually awake. Solve a mission — Typing, Math, Memory, Step, Shake, Face Movement, Pet Scan, or QR Scan. One-time purchase." />
 <meta name="theme-color" content="#05060a" />
+<link rel="icon" type="image/webp" href="logo.webp" />
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -119,6 +120,12 @@ ul{margin:0;padding:0;list-style:none;}
   transform:translateY(-2px);
 }
 .btn-lg{padding:18px 34px;font-size:1.03rem;}
+.play-icon{
+  width:20px;height:20px;
+  object-fit:contain;
+  flex-shrink:0;
+  display:block;
+}
 
 /* ============ HEADER ============ */
 header{
@@ -131,14 +138,13 @@ header{
 header.scrolled{border-bottom-color:var(--line);background:rgba(5,6,10,.92);}
 .nav{display:flex;align-items:center;justify-content:space-between;height:74px;}
 .brand{display:flex;align-items:center;gap:11px;font-family:var(--font-head);font-weight:800;font-size:1.09rem;letter-spacing:-.02em;}
-.brand-mark{
-  width:36px;height:36px;border-radius:11px;
-  display:grid;place-items:center;
-  background:linear-gradient(140deg,var(--amber),var(--amber-2));
-  box-shadow:0 0 26px -4px rgba(255,140,46,.8), 0 1px 0 rgba(255,255,255,.4) inset;
+.brand-logo{
+  width:38px;height:38px;
+  border-radius:11px;
+  object-fit:contain;
   flex-shrink:0;
+  filter:drop-shadow(0 0 18px rgba(255,176,46,.55));
 }
-.brand-mark svg{width:20px;height:20px;}
 .nav-links{display:flex;align-items:center;gap:28px;}
 .nav-links a{font-size:.92rem;color:var(--muted);font-weight:500;transition:color .2s;}
 .nav-links a:hover{color:var(--text);}
@@ -332,9 +338,15 @@ h1.hero-title{
 .mission-card:hover::before{opacity:1;}
 .mission-card.hidden{display:none;}
 .mission-top{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:20px;position:relative;z-index:1;}
-.mission-icon{position:relative;width:54px;height:54px;border-radius:16px;display:grid;place-items:center;background:var(--accent);color:#fff;box-shadow:0 12px 28px -10px var(--accent), 0 1px 0 rgba(255,255,255,.35) inset;}
-.mission-icon > svg{width:27px;height:27px;}
-.mission-crown{position:absolute;right:-4px;bottom:-4px;width:22px;height:22px;border-radius:50%;background:#0d0f16;border:1.5px solid rgba(255,255,255,.16);display:grid;place-items:center;color:#ffd166;}
+.mission-icon{
+  position:relative;width:56px;height:56px;border-radius:17px;
+  display:grid;place-items:center;
+  background:linear-gradient(145deg, var(--accent), color-mix(in srgb, var(--accent) 72%, #000));
+  color:#fff;
+  box-shadow:0 14px 30px -10px var(--accent), 0 1px 0 rgba(255,255,255,.4) inset, 0 -1px 0 rgba(0,0,0,.25) inset;
+}
+.mission-icon > svg{width:29px;height:29px;filter:drop-shadow(0 2px 4px rgba(0,0,0,.28));}
+.mission-crown{position:absolute;right:-4px;bottom:-4px;width:22px;height:22px;border-radius:50%;background:#0d0f16;border:1.5px solid rgba(255,255,255,.18);display:grid;place-items:center;color:#ffd166;box-shadow:0 4px 10px rgba(0,0,0,.45);}
 .mission-crown svg{width:11px;height:11px;}
 .mission-badges{display:flex;gap:6px;}
 .badge-cat{font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:5px 10px;border-radius:100px;background:rgba(255,255,255,.055);border:1px solid var(--line);color:var(--muted);}
@@ -539,7 +551,7 @@ h1.hero-title{
 .lightbox-caption h4{font-size:1.1rem;font-weight:700;color:#fff;}
 .lightbox-caption p{font-size:.86rem;color:var(--muted);margin-top:4px;}
 
-/* ============ WAKE UP CHECK (INTERACTIVE SHOWCASE) ============ */
+/* ============ WAKE UP CHECK (PERFECTED COUNTDOWN STAGE) ============ */
 .wakeup-section{position:relative;overflow:hidden;}
 .wakeup-section::before{
   content:'';position:absolute;inset:0;
@@ -548,8 +560,8 @@ h1.hero-title{
     radial-gradient(45% 50% at 15% 75%, rgba(108,116,246,.10) 0%, transparent 65%);
   pointer-events:none;
 }
-.wakeup-grid{position:relative;z-index:2;display:grid;grid-template-columns:1fr 1.05fr;gap:60px;align-items:center;}
-@media (max-width:960px){ .wakeup-grid{grid-template-columns:1fr;gap:44px;} }
+.wakeup-grid{position:relative;z-index:2;display:grid;grid-template-columns:1fr 1.08fr;gap:58px;align-items:center;}
+@media (max-width:980px){ .wakeup-grid{grid-template-columns:1fr;gap:44px;} }
 .wakeup-copy .section-title{margin-bottom:16px;}
 .wakeup-copy .section-sub{margin-top:12px;}
 .wakeup-banner-note{
@@ -574,33 +586,205 @@ h1.hero-title{
 .preset-pill.active{background:linear-gradient(135deg,var(--amber),var(--amber-2));color:#1a1004;border-color:transparent;box-shadow:0 8px 20px -8px rgba(255,140,46,.85);}
 
 .wakeup-stage{
-  position:relative;background:linear-gradient(160deg,var(--surface-2) 0%,var(--surface) 55%,#0d1019 100%);
-  border:1px solid var(--line-strong);border-radius:28px;padding:28px;
-  box-shadow:0 45px 90px -40px rgba(0,0,0,.95), 0 0 80px -30px rgba(255,140,46,.35), 0 1px 0 rgba(255,255,255,.1) inset;
+  position:relative;
+  background:linear-gradient(160deg,var(--surface-2) 0%,var(--surface) 55%,#0c0f18 100%);
+  border:1px solid var(--line-strong);
+  border-radius:28px;
+  padding:28px;
+  box-shadow:0 45px 90px -40px rgba(0,0,0,.95), 0 0 80px -30px rgba(255,140,46,.32), 0 1px 0 rgba(255,255,255,.1) inset;
 }
 @media (max-width:520px){ .wakeup-stage{padding:20px;} }
-.stage-topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:22px;padding-bottom:16px;border-bottom:1px solid var(--line);}
-.stage-status{display:inline-flex;align-items:center;gap:8px;font-family:var(--font-head);font-size:.78rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--amber);}
-.stage-status .pulse-dot{width:8px;height:8px;border-radius:50%;background:var(--amber);box-shadow:0 0 0 0 rgba(255,176,46,.7);animation:pulse 2s infinite;}
-.stage-tag{font-size:.76rem;font-weight:600;color:var(--muted);background:rgba(255,255,255,.05);border:1px solid var(--line);padding:5px 12px;border-radius:100px;}
-.stage-main{display:grid;grid-template-columns:220px 1fr;gap:24px;align-items:center;}
-@media (max-width:760px){ .stage-main{grid-template-columns:1fr;gap:24px;} }
-.dial-box{display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;background:radial-gradient(circle at 50% 50%, rgba(255,176,46,.10), rgba(10,12,20,.65) 70%);border:1px solid var(--line);border-radius:22px;padding:22px 14px;}
-.dial-svg{width:164px;height:164px;transform:rotate(-90deg);}
-.dial-track{fill:none;stroke:rgba(255,255,255,.08);stroke-width:8;}
-.dial-progress{fill:none;stroke:url(#amberGrad);stroke-width:8;stroke-linecap:round;stroke-dasharray:408;stroke-dashoffset:110;transition:stroke-dashoffset .6s cubic-bezier(.2,.7,.3,1);filter:drop-shadow(0 0 10px rgba(255,176,46,.65));}
-.dial-center{position:absolute;top:50%;left:50%;transform:translate(-50%,-54%);text-align:center;pointer-events:none;}
-.dial-big{font-family:var(--font-head);font-size:2.15rem;font-weight:800;line-height:1;color:#fff;letter-spacing:-.03em;}
-.dial-sub{font-size:.72rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--amber);margin-top:5px;}
-.dial-caption{margin-top:14px;font-size:.78rem;color:var(--muted);text-align:center;}
-.stage-steps{display:flex;flex-direction:column;gap:12px;position:relative;}
-.stage-step{display:flex;gap:13px;align-items:flex-start;background:rgba(255,255,255,.03);border:1px solid var(--line);border-radius:16px;padding:14px 15px;transition:border-color .3s, background .3s, transform .3s;}
-.stage-step.highlight{border-color:rgba(255,176,46,.42);background:linear-gradient(120deg, rgba(255,176,46,.13), rgba(255,122,47,.04));box-shadow:0 10px 28px -16px rgba(255,140,46,.8);}
-.step-badge{width:30px;height:30px;border-radius:10px;flex-shrink:0;display:grid;place-items:center;background:rgba(255,255,255,.06);border:1px solid var(--line-strong);color:var(--text);}
-.stage-step.highlight .step-badge{background:linear-gradient(140deg,var(--amber),var(--amber-2));border-color:transparent;color:#1a1004;}
-.step-badge svg{width:15px;height:15px;}
-.stage-step-text strong{display:block;font-family:var(--font-head);font-size:.9rem;font-weight:700;color:#fff;margin-bottom:2px;}
-.stage-step-text span{display:block;font-size:.82rem;color:var(--muted);line-height:1.45;}
+
+.stage-topbar{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  margin-bottom:24px;padding-bottom:16px;border-bottom:1px solid var(--line);
+}
+.stage-status{
+  display:inline-flex;align-items:center;gap:9px;
+  font-family:var(--font-head);font-size:.78rem;font-weight:700;
+  letter-spacing:.09em;text-transform:uppercase;color:var(--amber);
+}
+.stage-status .pulse-dot{
+  width:8px;height:8px;border-radius:50%;background:var(--amber);
+  box-shadow:0 0 0 0 rgba(255,176,46,.75);
+  animation:pulse 2s infinite;
+}
+.stage-tag{
+  font-family:var(--font-head);
+  font-size:.76rem;font-weight:600;color:var(--muted);
+  background:rgba(255,255,255,.05);
+  border:1px solid var(--line);
+  padding:6px 13px;border-radius:100px;
+  white-space:nowrap;
+}
+
+.stage-main{
+  display:grid;
+  grid-template-columns:256px 1fr;
+  gap:26px;
+  align-items:center;
+}
+@media (max-width:860px){ .stage-main{grid-template-columns:1fr;gap:26px;} }
+
+/* --- Countdown Dial Card --- */
+.dial-box{
+  display:flex;flex-direction:column;align-items:center;
+  background:radial-gradient(circle at 50% 42%, rgba(255,176,46,.12) 0%, rgba(9,11,18,.75) 72%);
+  border:1px solid rgba(255,255,255,.09);
+  border-radius:24px;
+  padding:22px 18px 18px;
+  box-shadow:0 18px 40px -24px rgba(0,0,0,.9), 0 1px 0 rgba(255,255,255,.08) inset;
+}
+.dial-box[data-phase="confirm"]{
+  background:radial-gradient(circle at 50% 42%, rgba(255,92,60,.18) 0%, rgba(9,11,18,.78) 72%);
+  border-color:rgba(255,122,47,.38);
+}
+
+.dial-wrap{
+  position:relative;
+  width:204px;
+  height:204px;
+  display:grid;
+  place-items:center;
+}
+.dial-svg{
+  width:100%;height:100%;
+  transform:rotate(-90deg);
+  overflow:visible;
+}
+.dial-ticks{
+  fill:none;
+  stroke:rgba(255,255,255,.16);
+  stroke-width:5;
+  stroke-dasharray:1.5 8.2;
+}
+.dial-track{
+  fill:none;
+  stroke:rgba(255,255,255,.08);
+  stroke-width:9;
+}
+.dial-progress{
+  fill:none;
+  stroke:url(#amberGrad);
+  stroke-width:9;
+  stroke-linecap:round;
+  stroke-dasharray:540.35;
+  stroke-dashoffset:0;
+  transition:stroke-dashoffset .45s linear, stroke .4s ease;
+  filter:drop-shadow(0 0 10px rgba(255,176,46,.65));
+}
+.dial-box[data-phase="confirm"] .dial-progress{
+  stroke:url(#dangerGrad);
+  filter:drop-shadow(0 0 11px rgba(255,110,60,.75));
+}
+.dial-inner-ring{
+  fill:none;
+  stroke:rgba(255,255,255,.055);
+  stroke-width:1.5;
+  stroke-dasharray:4 6;
+}
+
+.dial-center{
+  position:absolute;
+  inset:0;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+  pointer-events:none;
+  padding:8px;
+}
+.dial-kicker{
+  font-family:var(--font-head);
+  font-size:.64rem;
+  font-weight:700;
+  letter-spacing:.16em;
+  text-transform:uppercase;
+  color:var(--amber);
+  margin-bottom:5px;
+}
+.dial-box[data-phase="confirm"] .dial-kicker{color:#ff8a5c;}
+.dial-big{
+  font-family:var(--font-head);
+  font-size:2.75rem;
+  font-weight:800;
+  line-height:1;
+  color:#fff;
+  letter-spacing:-.04em;
+  font-variant-numeric:tabular-nums;
+}
+.dial-sub{
+  font-family:var(--font-head);
+  font-size:.68rem;
+  font-weight:700;
+  letter-spacing:.13em;
+  text-transform:uppercase;
+  color:rgba(255,255,255,.72);
+  margin-top:7px;
+}
+
+.dial-caption{
+  width:100%;
+  margin-top:16px;
+  padding-top:13px;
+  border-top:1px solid var(--line);
+  font-size:.78rem;
+  line-height:1.45;
+  color:var(--muted);
+  text-align:center;
+}
+
+/* --- 3-Step Timeline --- */
+.stage-steps{
+  display:flex;flex-direction:column;gap:13px;position:relative;
+}
+.stage-steps::before{
+  content:'';position:absolute;left:19px;top:28px;bottom:28px;width:2px;
+  background:linear-gradient(180deg, rgba(255,176,46,.55), rgba(255,176,46,.15));
+  z-index:0;
+}
+.stage-step{
+  position:relative;z-index:1;
+  display:flex;gap:14px;align-items:flex-start;
+  background:rgba(255,255,255,.032);
+  border:1px solid var(--line);
+  border-radius:16px;
+  padding:15px 16px;
+  transition:border-color .3s, background .3s, transform .3s, box-shadow .3s;
+}
+.stage-step.highlight{
+  border-color:rgba(255,176,46,.44);
+  background:linear-gradient(120deg, rgba(255,176,46,.14), rgba(255,122,47,.04));
+  box-shadow:0 12px 28px -18px rgba(255,140,46,.85);
+}
+.stage-step.alert{
+  border-color:rgba(255,105,70,.55);
+  background:linear-gradient(120deg, rgba(255,105,70,.16), rgba(255,60,30,.05));
+}
+.step-badge{
+  width:38px;height:38px;border-radius:12px;flex-shrink:0;
+  display:grid;place-items:center;
+  background:#131725;
+  border:1px solid var(--line-strong);
+  color:var(--text);
+}
+.stage-step.highlight .step-badge{
+  background:linear-gradient(140deg,var(--amber),var(--amber-2));
+  border-color:transparent;color:#1a1004;
+  box-shadow:0 6px 16px -6px rgba(255,140,46,.8);
+}
+.stage-step.alert .step-badge{
+  background:linear-gradient(140deg,#ff8a5c,#ff5230);
+  border-color:transparent;color:#1a0804;
+}
+.step-badge svg{width:18px;height:18px;}
+.stage-step-text strong{
+  display:block;font-family:var(--font-head);font-size:.92rem;font-weight:700;color:#fff;margin-bottom:3px;
+}
+.stage-step-text span{
+  display:block;font-size:.83rem;color:var(--muted);line-height:1.48;
+}
 
 /* ============ FEATURES ============ */
 .features{background:linear-gradient(180deg,transparent,rgba(255,122,47,.035),transparent);}
@@ -613,35 +797,20 @@ h1.hero-title{
 .feature h3{font-size:1.03rem;font-weight:700;margin-bottom:7px;}
 .feature p{font-size:.91rem;color:var(--muted);line-height:1.62;}
 
-/* ============ PRICING (DYNAMIC CURRENCY) ============ */
+/* ============ PRICING ============ */
 .pricing-card{position:relative;max-width:560px;margin:52px auto 0;background:linear-gradient(180deg,var(--surface-2),var(--surface));border:1px solid rgba(255,176,46,.32);border-radius:28px;padding:44px 40px;text-align:center;box-shadow:0 40px 100px -50px rgba(255,140,46,.8), 0 1px 0 rgba(255,255,255,.1) inset;overflow:hidden;}
 .pricing-card::before{content:'';position:absolute;top:-120px;left:50%;transform:translateX(-50%);width:340px;height:240px;background:radial-gradient(ellipse,rgba(255,140,46,.32),transparent 70%);filter:blur(30px);pointer-events:none;}
 .price-top{position:relative;z-index:1;}
-.price-badge{display:inline-block;font-size:.72rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--amber);background:var(--amber-soft);border:1px solid rgba(255,176,46,.28);padding:6px 14px;border-radius:100px;margin-bottom:18px;}
+.price-badge{display:inline-block;font-size:.72rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--amber);background:var(--amber-soft);border:1px solid rgba(255,176,46,.28);padding:6px 14px;border-radius:100px;margin-bottom:20px;}
 .price{font-family:var(--font-head);font-size:clamp(3rem,7vw,4.2rem);font-weight:800;letter-spacing:-.04em;line-height:1;background:linear-gradient(180deg,#fff 20%,#ffc470 100%);-webkit-background-clip:text;background-clip:text;color:transparent;}
 .price-note{color:var(--muted);font-size:.95rem;margin-top:10px;}
-
-/* Currency Switcher */
-.currency-bar{
-  display:inline-flex;align-items:center;gap:6px;
-  margin-top:16px;padding:5px 6px;border-radius:100px;
-  background:rgba(255,255,255,.045);border:1px solid var(--line);
-  position:relative;z-index:2;
-}
-.currency-bar button{
-  padding:5px 11px;border-radius:100px;
-  font-family:var(--font-head);font-size:.72rem;font-weight:700;
-  color:var(--muted);transition:all .2s ease;
-}
-.currency-bar button:hover{color:#fff;}
-.currency-bar button.active{
-  background:linear-gradient(135deg,var(--amber),var(--amber-2));
-  color:#1a1004;
-}
 .currency-detected{
-  font-size:.72rem;color:var(--muted);margin-top:8px;display:block;
+  font-size:.74rem;color:var(--muted);margin-top:12px;display:inline-flex;align-items:center;gap:6px;
+  padding:5px 12px;border-radius:100px;background:rgba(255,255,255,.04);border:1px solid var(--line);
 }
-
+.currency-detected::before{
+  content:'';width:6px;height:6px;border-radius:50%;background:#4ade80;box-shadow:0 0 8px #4ade80;
+}
 .price-list{text-align:left;margin:30px 0 34px;display:flex;flex-direction:column;gap:14px;position:relative;z-index:1;}
 .price-list li{display:flex;gap:12px;align-items:center;font-size:.96rem;}
 .price-list .tick{flex-shrink:0;width:21px;height:21px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(140deg,var(--amber),var(--amber-2));color:#1a1004;}
@@ -687,8 +856,7 @@ details.faq[open] summary::after{transform:rotate(135deg);}
 footer{border-top:1px solid var(--line);padding:42px 0;background:rgba(0,0,0,.35);}
 .footer-inner{display:flex;flex-wrap:wrap;gap:18px 32px;align-items:center;justify-content:space-between;}
 .footer-brand{display:flex;align-items:center;gap:10px;font-family:var(--font-head);font-weight:700;font-size:.95rem;}
-.footer-brand .brand-mark{width:28px;height:28px;border-radius:9px;}
-.footer-brand .brand-mark svg{width:15px;height:15px;}
+.footer-brand .brand-logo{width:30px;height:30px;border-radius:9px;filter:drop-shadow(0 0 12px rgba(255,176,46,.45));}
 .footer-links{display:flex;flex-wrap:wrap;gap:8px 22px;font-size:.86rem;color:var(--muted);}
 .footer-links a{transition:color .2s;}
 .footer-links a:hover{color:var(--amber);}
@@ -710,12 +878,8 @@ footer{border-top:1px solid var(--line);padding:42px 0;background:rgba(0,0,0,.35
 <header id="header">
   <div class="wrap nav">
     <a class="brand" href="#top" aria-label="StrictAlarm home">
-      <span class="brand-mark" aria-hidden="true">
-        <svg viewBox="0 0 24 24" fill="none" stroke="#1a1004" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-          <circle cx="12" cy="13" r="7.5"/><path d="M12 9.5V13l2.2 1.6"/><path d="M5.5 4.2 3.4 6M18.5 4.2 20.6 6"/>
-        </svg>
-      </span>
-      StrictAlarm
+      <img class="brand-logo" src="logo.webp" alt="StrictAlarm" width="38" height="38" />
+      <span>StrictAlarm</span>
     </a>
     <nav class="nav-links" aria-label="Main navigation">
       <a href="#problem">Why</a>
@@ -751,7 +915,7 @@ footer{border-top:1px solid var(--line);padding:42px 0;background:rgba(0,0,0,.35
 
       <div class="hero-actions">
         <a class="btn btn-primary btn-lg" href="#download">
-          <svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3.6 20.4 14.3 12 3.6 3.6c-.4.3-.6.8-.6 1.4v14c0 .6.2 1.1.6 1.4Zm11.8-7.7 2.6-1.5 2.6 1.5c.6.4.6 1.2 0 1.6L18 16l-2.6-1.5-.1-.9.1-.9Zm-.8-.7L5.9 5.3l10.6 6.1-1.9.6Zm0 4.3 1.9.6-10.6 6.1 8.7-6.7Z"/></svg>
+          <img class="play-icon" src="play.png" alt="" width="20" height="20" />
           Get it on Google Play
         </a>
         <a class="btn btn-ghost btn-lg" href="#how">See how it works</a>
@@ -890,7 +1054,7 @@ footer{border-top:1px solid var(--line);padding:42px 0;background:rgba(0,0,0,.35
   </div>
 </section>
 
-<!-- ================= ALL 9 MISSIONS ================= -->
+<!-- ================= ALL 9 MISSIONS (UPGRADED VECTORS) ================= -->
 <section class="missions section-pad" id="missions">
   <div class="wrap">
     <div class="center reveal">
@@ -911,7 +1075,14 @@ footer{border-top:1px solid var(--line);padding:42px 0;background:rgba(0,0,0,.35
       <!-- 1. MATH -->
       <article class="mission-card reveal" data-cat="essential" data-premium="false" style="--accent:var(--c-math);--d:0ms">
         <div class="mission-top">
-          <div class="mission-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 8h2M8 12h2M14 8h2M14 12h2M8 16h8"/></svg></div>
+          <div class="mission-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="4.5" y="2.5" width="15" height="19" rx="3.2" fill="currentColor" fill-opacity=".16"/>
+              <rect x="4.5" y="2.5" width="15" height="19" rx="3.2"/>
+              <rect x="7.5" y="5.5" width="9" height="3.2" rx="1" fill="currentColor" fill-opacity=".28"/>
+              <path d="M8.5 12.2h2M13.5 12.2h2M8.5 16.2h2M13.5 16.2h2M10.5 14.2v4"/>
+            </svg>
+          </div>
           <div class="mission-badges"><span class="badge-cat">Core</span></div>
         </div>
         <h3>Math</h3>
@@ -922,7 +1093,13 @@ footer{border-top:1px solid var(--line);padding:42px 0;background:rgba(0,0,0,.35
       <!-- 2. OBJECT SCAN -->
       <article class="mission-card reveal" data-cat="essential" data-premium="false" style="--accent:var(--c-object);--d:60ms">
         <div class="mission-top">
-          <div class="mission-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8a2 2 0 0 1 2-2h1.5l1.2-2h6.6l1.2 2H18a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8Z"/><circle cx="12" cy="12.5" r="3.2"/></svg></div>
+          <div class="mission-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2" fill="currentColor" fill-opacity=".14"/>
+              <circle cx="12" cy="12" r="3.3" fill="currentColor" fill-opacity=".26"/>
+              <path d="M9.8 10.6 8.9 9.2M14.2 10.6l.9-1.4M14.8 13.8l1.5.9M12 15.3v1.3M9.2 13.8l-1.5.9"/>
+            </svg>
+          </div>
           <div class="mission-badges"><span class="badge-cat">Core</span></div>
         </div>
         <h3>Object Scan</h3>
@@ -934,7 +1111,11 @@ footer{border-top:1px solid var(--line);padding:42px 0;background:rgba(0,0,0,.35
       <article class="mission-card reveal" data-cat="essential" data-premium="true" style="--accent:var(--c-step);--d:120ms">
         <div class="mission-top">
           <div class="mission-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M8 5c1.7 0 3 1.5 3 3.5S9.7 12 8 12v6c0 .8.7 1.5 1.5 1.5S11 18.8 11 18"/><path d="M16 9c1.4 0 2.5 1.2 2.5 2.8S17.4 15 16 15v3.5c0 .8-.7 1.5-1.5 1.5"/></svg>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M7.5 4.5c1.9 0 3.2 1.6 3.2 3.8 0 2-1.3 3.7-3.2 3.7v6.2c0 1 .8 1.8 1.8 1.8.8 0 1.4-.5 1.7-1.2" fill="currentColor" fill-opacity=".18"/>
+              <path d="M15.5 9.2c1.6 0 2.8 1.3 2.8 3.1 0 1.6-.9 2.9-2.3 3.4v3.1c0 1-.7 1.7-1.6 1.7"/>
+              <path d="M6.2 9.8h2.6M14.4 14.2h2.4"/>
+            </svg>
             <span class="mission-crown" title="Premium mission" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 7l4.5 4L12 5l4.5 6L21 7l-1.8 11H4.8L3 7Z"/></svg></span>
           </div>
           <div class="mission-badges"><span class="badge-premium">Premium</span></div>
@@ -948,7 +1129,11 @@ footer{border-top:1px solid var(--line);padding:42px 0;background:rgba(0,0,0,.35
       <article class="mission-card reveal" data-cat="focus" data-premium="true" style="--accent:var(--c-typing);--d:0ms">
         <div class="mission-top">
           <div class="mission-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="12" rx="3"/><path d="M7 10h.01M11 10h.01M15 10h.01M17 10h.01M7 14h10"/></svg>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="2.5" y="5.5" width="19" height="13" rx="3" fill="currentColor" fill-opacity=".16"/>
+              <rect x="2.5" y="5.5" width="19" height="13" rx="3"/>
+              <path d="M6.5 9.5h.01M9.5 9.5h.01M12.5 9.5h.01M15.5 9.5h.01M18 9.5h.01M6.5 12.8h.01M9.5 12.8h.01M12.5 12.8h.01M15.5 12.8h.01M18 12.8h.01M7.5 15.8h9"/>
+            </svg>
             <span class="mission-crown" title="Premium mission" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 7l4.5 4L12 5l4.5 6L21 7l-1.8 11H4.8L3 7Z"/></svg></span>
           </div>
           <div class="mission-badges"><span class="badge-cat">Focus</span><span class="badge-premium">Premium</span></div>
@@ -961,7 +1146,15 @@ footer{border-top:1px solid var(--line);padding:42px 0;background:rgba(0,0,0,.35
       <!-- 5. MEMORY -->
       <article class="mission-card reveal" data-cat="focus" data-premium="false" style="--accent:var(--c-memory);--d:60ms">
         <div class="mission-top">
-          <div class="mission-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="6.5" height="6.5" rx="1.8"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.8"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.8"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.8"/></svg></div>
+          <div class="mission-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3.5" y="3.5" width="7.5" height="7.5" rx="2" fill="currentColor" fill-opacity=".28"/>
+              <rect x="13" y="3.5" width="7.5" height="7.5" rx="2" fill="currentColor" fill-opacity=".1"/>
+              <rect x="3.5" y="13" width="7.5" height="7.5" rx="2" fill="currentColor" fill-opacity=".1"/>
+              <rect x="13" y="13" width="7.5" height="7.5" rx="2" fill="currentColor" fill-opacity=".28"/>
+              <path d="M6.2 7.2h2.1M15.8 16.8h2.1"/>
+            </svg>
+          </div>
           <div class="mission-badges"><span class="badge-cat">Focus</span></div>
         </div>
         <h3>Memory</h3>
@@ -973,7 +1166,10 @@ footer{border-top:1px solid var(--line);padding:42px 0;background:rgba(0,0,0,.35
       <article class="mission-card reveal" data-cat="focus" data-premium="true" style="--accent:var(--c-trivia);--d:120ms">
         <div class="mission-top">
           <div class="mission-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M5 6a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-5l-4 3v-3H7a2 2 0 0 1-2-2V6Z"/><path d="M10.5 8.5a1.5 1.5 0 1 1 2.2 1.3c-.5.3-.7.7-.7 1.2M12 13.5h.01"/></svg>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M5 6.5a2.5 2.5 0 0 1 2.5-2.5h9A2.5 2.5 0 0 1 19 6.5v7a2.5 2.5 0 0 1-2.5 2.5h-4.2L8.5 19.5V16H7.5A2.5 2.5 0 0 1 5 13.5v-7Z" fill="currentColor" fill-opacity=".16"/>
+              <path d="M10.3 9.2a1.8 1.8 0 1 1 2.9 1.4c-.7.5-1.2.9-1.2 1.7M12 14.4h.01"/>
+            </svg>
             <span class="mission-crown" title="Premium mission" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 7l4.5 4L12 5l4.5 6L21 7l-1.8 11H4.8L3 7Z"/></svg></span>
           </div>
           <div class="mission-badges"><span class="badge-cat">Focus</span><span class="badge-premium">Premium</span></div>
@@ -987,7 +1183,11 @@ footer{border-top:1px solid var(--line);padding:42px 0;background:rgba(0,0,0,.35
       <article class="mission-card reveal" data-cat="movement" data-premium="true" style="--accent:var(--c-shake);--d:0ms">
         <div class="mission-top">
           <div class="mission-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="4" width="10" height="16" rx="2.5"/><path d="M4 8.5c-.8 1.2-.8 5.8 0 7M20 8.5c.8 1.2.8 5.8 0 7"/></svg>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="8" y="4" width="8" height="16" rx="2.5" fill="currentColor" fill-opacity=".2"/>
+              <rect x="8" y="4" width="8" height="16" rx="2.5"/>
+              <path d="M11 17.5h2M4.5 8.5c-.8 1.6-.8 5.4 0 7M19.5 8.5c.8 1.6.8 5.4 0 7M2 10.5c-.4 1-.4 2 0 3M22 10.5c.4 1 .4 2 0 3"/>
+            </svg>
             <span class="mission-crown" title="Premium mission" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 7l4.5 4L12 5l4.5 6L21 7l-1.8 11H4.8L3 7Z"/></svg></span>
           </div>
           <div class="mission-badges"><span class="badge-cat">Movement</span><span class="badge-premium">Premium</span></div>
@@ -1001,7 +1201,13 @@ footer{border-top:1px solid var(--line);padding:42px 0;background:rgba(0,0,0,.35
       <article class="mission-card reveal" data-cat="movement" data-premium="true" style="--accent:var(--c-face);--d:60ms">
         <div class="mission-top">
           <div class="mission-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><circle cx="9.5" cy="10" r="1"/><circle cx="14.5" cy="10" r="1"/><path d="M9 14.5c1.5 1.3 4.5 1.3 6 0"/></svg>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2" fill="currentColor" fill-opacity=".15"/>
+              <circle cx="9.5" cy="10" r="1" fill="currentColor"/>
+              <circle cx="14.5" cy="10" r="1" fill="currentColor"/>
+              <path d="M9 14.5c1.6 1.3 4.4 1.3 6 0"/>
+              <path d="M12 4.5v2M12 17.5v2"/>
+            </svg>
             <span class="mission-crown" title="Premium mission" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 7l4.5 4L12 5l4.5 6L21 7l-1.8 11H4.8L3 7Z"/></svg></span>
           </div>
           <div class="mission-badges"><span class="badge-cat">Movement</span><span class="badge-premium">Premium</span></div>
@@ -1015,7 +1221,13 @@ footer{border-top:1px solid var(--line);padding:42px 0;background:rgba(0,0,0,.35
       <article class="mission-card reveal" data-cat="movement" data-premium="true" style="--accent:var(--c-qr);--d:120ms">
         <div class="mission-top">
           <div class="mission-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><path d="M14 14h2v2h-2zM18 14h2v2h-2zM14 18h2v2h-2zM18 18h2v2h-2z"/></svg>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3.5" y="3.5" width="6" height="6" rx="1.4" fill="currentColor" fill-opacity=".25"/>
+              <rect x="14.5" y="3.5" width="6" height="6" rx="1.4" fill="currentColor" fill-opacity=".12"/>
+              <rect x="3.5" y="14.5" width="6" height="6" rx="1.4" fill="currentColor" fill-opacity=".12"/>
+              <path d="M14.5 14.5h2.2v2.2h-2.2zM18.3 14.5h2.2v2.2h-2.2zM14.5 18.3h2.2v2.2h-2.2zM18.3 18.3h2.2v2.2h-2.2z" fill="currentColor" stroke="none"/>
+              <path d="M3 12h18" stroke-width="1.6"/>
+            </svg>
             <span class="mission-crown" title="Premium mission" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 7l4.5 4L12 5l4.5 6L21 7l-1.8 11H4.8L3 7Z"/></svg></span>
           </div>
           <div class="mission-badges"><span class="badge-cat">Movement</span><span class="badge-premium">Premium</span></div>
@@ -1068,7 +1280,7 @@ footer{border-top:1px solid var(--line);padding:42px 0;background:rgba(0,0,0,.35
                data-title="01 · No more Snoozing!"
                data-desc="StrictAlarm wakes heavy sleepers with the yellow Start Mission alarm screen — no snooze button, only proof you're awake.">
             <div class="shot-frame">
-              <img class="shot-img" src="screenshot_1.webp" alt="StrictAlarm — No more Snoozing! Alarm screen for heavy sleepers" loading="lazy" />
+              <img class="shot-img" src="screenshot_1.jpg" alt="StrictAlarm — No more Snoozing! Alarm screen for heavy sleepers" loading="lazy" />
             </div>
           </div>
 
@@ -1086,7 +1298,7 @@ footer{border-top:1px solid var(--line);padding:42px 0;background:rgba(0,0,0,.35
                data-title="03 · Extra Loud Sounds"
                data-desc="Choose loud or calm ringtones, enable extra volume, and preview built-in tracks that cut through deep sleep.">
             <div class="shot-frame">
-              <img class="shot-img" src="screenshot_3.webp" alt="StrictAlarm — Extra Loud Sounds and ringtones" loading="lazy" />
+              <img class="shot-img" src="screenshot_3.jpg" alt="StrictAlarm — Extra Loud Sounds and ringtones" loading="lazy" />
             </div>
           </div>
 
@@ -1095,7 +1307,7 @@ footer{border-top:1px solid var(--line);padding:42px 0;background:rgba(0,0,0,.35
                data-title="04 · ... or take a photo of your pet"
                data-desc="Object Scan lets you point the camera at your pet or any everyday object to prove you're up and moving.">
             <div class="shot-frame">
-              <img class="shot-img" src="screenshot_4.webp" alt="StrictAlarm — take a photo of your pet mission" loading="lazy" />
+              <img class="shot-img" src="screenshot_4.jpg" alt="StrictAlarm — take a photo of your pet mission" loading="lazy" />
             </div>
           </div>
 
@@ -1104,7 +1316,7 @@ footer{border-top:1px solid var(--line);padding:42px 0;background:rgba(0,0,0,.35
                data-title="05 · Shake the phone to wake up..."
                data-desc="The Shake mission counts down from 100 shakes left while the alarm keeps ringing. Impossible to fake while sleepy.">
             <div class="shot-frame">
-              <img class="shot-img" src="screenshot_5.webp" alt="StrictAlarm — Shake the phone to wake up, 100 shakes left" loading="lazy" />
+              <img class="shot-img" src="screenshot_5.jpg" alt="StrictAlarm — Shake the phone to wake up, 100 shakes left" loading="lazy" />
             </div>
           </div>
 
@@ -1113,7 +1325,7 @@ footer{border-top:1px solid var(--line);padding:42px 0;background:rgba(0,0,0,.35
                data-title="06 · Confirm you're awake"
                data-desc="After turning off the alarm, a Wake Up Check countdown asks you to confirm 'I'm up' — or the alarm rings again.">
             <div class="shot-frame">
-              <img class="shot-img" src="screenshot_6.webp" alt="StrictAlarm — Confirm you're awake Wake Up Check" loading="lazy" />
+              <img class="shot-img" src="screenshot_6.jpg" alt="StrictAlarm — Confirm you're awake Wake Up Check" loading="lazy" />
             </div>
           </div>
 
@@ -1122,7 +1334,7 @@ footer{border-top:1px solid var(--line);padding:42px 0;background:rgba(0,0,0,.35
                data-title="07 · Face Movement to Stop Alarm"
                data-desc="Follow simple prompts like 'Turn Left' in front of the front camera. Get moving and the alarm stops automatically.">
             <div class="shot-frame">
-              <img class="shot-img" src="screenshot_7.webp" alt="StrictAlarm — Face Movement to Stop Alarm" loading="lazy" />
+              <img class="shot-img" src="screenshot_7.jpg" alt="StrictAlarm — Face Movement to Stop Alarm" loading="lazy" />
             </div>
           </div>
 
@@ -1131,20 +1343,18 @@ footer{border-top:1px solid var(--line);padding:42px 0;background:rgba(0,0,0,.35
                data-title="08 · Loved by Heavy sleepers worldwide"
                data-desc="Rated 5 stars by heavy sleepers: 'Finally I wake up on time every morning without hitting snooze. StrictAlarm is a lifesaver!'">
             <div class="shot-frame">
-              <img class="shot-img" src="screenshot_8.webp" alt="StrictAlarm — Loved by Heavy sleepers worldwide reviews" loading="lazy" />
+              <img class="shot-img" src="screenshot_8.jpg" alt="StrictAlarm — Loved by Heavy sleepers worldwide reviews" loading="lazy" />
             </div>
           </div>
 
         </div>
 
-        <!-- Active screenshot caption -->
         <div class="shot-meta" id="shotMeta">
           <span class="shot-meta-tag" id="shotTag">01 / 08 · Promo Screen</span>
           <h3 id="shotTitle">01 · No more Snoozing!</h3>
           <p id="shotDesc">StrictAlarm wakes heavy sleepers with the yellow Start Mission alarm screen — no snooze button, only proof you're awake.</p>
         </div>
 
-        <!-- 8 Thumbnail Pills -->
         <div class="shot-thumbs" id="shotThumbs" role="tablist" aria-label="Screenshot sequence navigation">
           <button class="shot-thumb active" data-shot="0"><span class="num">01</span> No Snoozing</button>
           <button class="shot-thumb" data-shot="1"><span class="num">02</span> 9 Tasks</button>
@@ -1177,7 +1387,7 @@ footer{border-top:1px solid var(--line);padding:42px 0;background:rgba(0,0,0,.35
   </div>
 </div>
 
-<!-- ================= REDESIGNED WAKE UP CHECK SECTION ================= -->
+<!-- ================= PERFECTED WAKE UP CHECK SECTION ================= -->
 <section class="wakeup-section section-pad" id="wakeupcheck">
   <div class="wrap wakeup-grid">
     <div class="wakeup-copy reveal">
@@ -1231,26 +1441,45 @@ footer{border-top:1px solid var(--line);padding:42px 0;background:rgba(0,0,0,.35
       </div>
 
       <div class="stage-main">
-        <div class="dial-box">
-          <svg class="dial-svg" viewBox="0 0 160 160" aria-hidden="true">
-            <defs>
-              <linearGradient id="amberGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stop-color="#ffd400"/><stop offset="100%" stop-color="#ff7a2f"/>
-              </linearGradient>
-            </defs>
-            <circle class="dial-track" cx="80" cy="80" r="65"/>
-            <circle class="dial-progress" id="dialProgress" cx="80" cy="80" r="65"/>
-          </svg>
-          <div class="dial-center">
-            <div class="dial-big" id="dialBig">10:00</div>
-            <div class="dial-sub" id="dialSub">Until Check</div>
+        <!-- Countdown Dial Card -->
+        <div class="dial-box" id="dialBox" data-phase="countdown">
+          <div class="dial-wrap">
+            <svg class="dial-svg" viewBox="0 0 220 220" aria-hidden="true">
+              <defs>
+                <linearGradient id="amberGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#ffd400"/>
+                  <stop offset="100%" stop-color="#ff7a2f"/>
+                </linearGradient>
+                <linearGradient id="dangerGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#ffb347"/>
+                  <stop offset="100%" stop-color="#ff4d2e"/>
+                </linearGradient>
+              </defs>
+              <!-- Outer ticks -->
+              <circle class="dial-ticks" cx="110" cy="110" r="100"/>
+              <!-- Inner dashed ring -->
+              <circle class="dial-inner-ring" cx="110" cy="110" r="70"/>
+              <!-- Track -->
+              <circle class="dial-track" cx="110" cy="110" r="86"/>
+              <!-- Live progress -->
+              <circle class="dial-progress" id="dialProgress" cx="110" cy="110" r="86"/>
+            </svg>
+
+            <div class="dial-center">
+              <div class="dial-kicker" id="dialKicker">WAKE UP CHECK</div>
+              <div class="dial-big" id="dialBig">10:00</div>
+              <div class="dial-sub" id="dialSub">UNTIL CHECK</div>
+            </div>
           </div>
-          <p class="dial-caption">Follow-up fires after your mission</p>
+          <p class="dial-caption" id="dialCaption">Follow-up fires after your mission</p>
         </div>
 
+        <!-- 3-Step Guard Timeline -->
         <div class="stage-steps">
-          <div class="stage-step">
-            <span class="step-badge" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>
+          <div class="stage-step" id="step1">
+            <span class="step-badge" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+            </span>
             <div class="stage-step-text">
               <strong>1. Mission complete</strong>
               <span>The ringing stops only after you finish your chosen mission.</span>
@@ -1258,15 +1487,19 @@ footer{border-top:1px solid var(--line);padding:42px 0;background:rgba(0,0,0,.35
           </div>
 
           <div class="stage-step highlight" id="stepCheck">
-            <span class="step-badge" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>
+            <span class="step-badge" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+            </span>
             <div class="stage-step-text">
               <strong id="stepCheckTitle">2. Wake Up Check (+10 min)</strong>
               <span id="stepCheckDesc">Confirm you're awake within 1 minute — otherwise the alarm returns.</span>
             </div>
           </div>
 
-          <div class="stage-step">
-            <span class="step-badge" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg></span>
+          <div class="stage-step" id="step3">
+            <span class="step-badge" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+            </span>
             <div class="stage-step-text">
               <strong>3. No response? Alarm re-rings</strong>
               <span>Drift back to sleep and StrictAlarm sounds again until you're truly up.</span>
@@ -1333,15 +1566,7 @@ footer{border-top:1px solid var(--line);padding:42px 0;background:rgba(0,0,0,.35
         <span class="price-badge">Lifetime access</span>
         <div class="price" data-price="main">Rs 300</div>
         <p class="price-note">Pay once. Wake up better every morning.</p>
-
-        <!-- Currency indicator + manual switcher -->
-        <div class="currency-bar" role="group" aria-label="Currency selector">
-          <button type="button" class="active" data-currency="AUTO">Auto</button>
-          <button type="button" data-currency="PK">PK Rs</button>
-          <button type="button" data-currency="IN">IN ₹</button>
-          <button type="button" data-currency="US">US $</button>
-        </div>
-        <span class="currency-detected" id="currencyDetected">Detecting your region…</span>
+        <span class="currency-detected" id="currencyDetected">Detecting your local currency…</span>
       </div>
 
       <ul class="price-list">
@@ -1430,7 +1655,7 @@ footer{border-top:1px solid var(--line);padding:42px 0;background:rgba(0,0,0,.35
     <p class="reveal" style="--d:100ms">Stop negotiating with your alarm. Download StrictAlarm and wake up the first time.</p>
     <div class="reveal" style="--d:180ms">
       <a class="btn btn-primary btn-lg" href="#">
-        <svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3.6 20.4 14.3 12 3.6 3.6c-.4.3-.6.8-.6 1.4v14c0 .6.2 1.1.6 1.4Zm11.8-7.7 2.6-1.5 2.6 1.5c.6.4.6 1.2 0 1.6L18 16l-2.6-1.5-.1-.9.1-.9Zm-.8-.7L5.9 5.3l10.6 6.1-1.9.6Zm0 4.3 1.9.6-10.6 6.1 8.7-6.7Z"/></svg>
+        <img class="play-icon" src="play.png" alt="" width="20" height="20" />
         Download on Google Play
       </a>
     </div>
@@ -1441,10 +1666,8 @@ footer{border-top:1px solid var(--line);padding:42px 0;background:rgba(0,0,0,.35
 <footer>
   <div class="wrap footer-inner">
     <a class="footer-brand" href="#top">
-      <span class="brand-mark" aria-hidden="true">
-        <svg viewBox="0 0 24 24" fill="none" stroke="#1a1004" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="7.5"/><path d="M12 9.5V13l2.2 1.6"/><path d="M5.5 4.2 3.4 6M18.5 4.2 20.6 6"/></svg>
-      </span>
-      StrictAlarm
+      <img class="brand-logo" src="logo.webp" alt="StrictAlarm" width="30" height="30" />
+      <span>StrictAlarm</span>
     </a>
     <nav class="footer-links" aria-label="Footer navigation">
       <a href="#">Privacy Policy</a>
@@ -1478,25 +1701,16 @@ if ('IntersectionObserver' in window) {
   revealEls.forEach(el => el.classList.add('in'));
 }
 
-/* ============ DYNAMIC COUNTRY / CURRENCY PRICING ============ */
-/*
-  Easy to edit:
-  - PK (Pakistan): Rs 300
-  - IN (India):    ₹99
-  - US / Default:  $1.99
-*/
+/* ============ AUTO COUNTRY / CURRENCY PRICING ============ */
 const CURRENCY_CONFIG = {
-  PK: { price: 'Rs 300', label: 'Pakistan · Rs 300 (PKR)', display: 'Pakistan (PKR)' },
-  IN: { price: '₹99',    label: 'India · ₹99 (INR)',       display: 'India (INR)' },
-  US: { price: '$1.99',  label: 'United States · $1.99 (USD)', display: 'United States (USD)' },
-  DEFAULT: { price: '$1.99', label: 'International · $1.99 (USD)', display: 'International (USD)' }
+  PK: { price: 'Rs 300', display: 'Pakistan (PKR · Rs 300)' },
+  IN: { price: '₹99',    display: 'India (INR · ₹99)' },
+  US: { price: '$1.99',  display: 'United States (USD · $1.99)' },
+  DEFAULT: { price: '$1.99', display: 'International (USD · $1.99)' }
 };
 
 const priceEls = document.querySelectorAll('[data-price]');
 const currencyDetectedEl = document.getElementById('currencyDetected');
-const currencyBtns = document.querySelectorAll('.currency-bar [data-currency]');
-
-let detectedCountry = 'DEFAULT';
 
 function getCurrencyForCountry(code) {
   if (code === 'PK') return CURRENCY_CONFIG.PK;
@@ -1505,21 +1719,12 @@ function getCurrencyForCountry(code) {
   return CURRENCY_CONFIG.DEFAULT;
 }
 
-function applyPriceByCountry(countryCode, sourceNote) {
-  detectedCountry = countryCode || 'DEFAULT';
-  const cfg = getCurrencyForCountry(detectedCountry);
-
-  priceEls.forEach(el => {
-    el.textContent = cfg.price;
-  });
-
+function applyPriceByCountry(countryCode) {
+  const cfg = getCurrencyForCountry(String(countryCode || '').toUpperCase());
+  priceEls.forEach(el => { el.textContent = cfg.price; });
   if (currencyDetectedEl) {
-    currencyDetectedEl.textContent = `Showing ${cfg.display}${sourceNote ? ' · ' + sourceNote : ''}`;
+    currencyDetectedEl.textContent = `Localized pricing · ${cfg.display}`;
   }
-
-  currencyBtns.forEach(btn => {
-    btn.classList.toggle('active', btn.dataset.currency === 'AUTO' && sourceNote !== 'manual');
-  });
 }
 
 function detectCountryFromTimezone() {
@@ -1543,52 +1748,29 @@ function detectCountryFromLocale() {
 }
 
 async function autoDetectCurrency() {
-  // 1) Fast local hints first
   const localHint = detectCountryFromTimezone() || detectCountryFromLocale();
-  if (localHint) {
-    applyPriceByCountry(localHint, 'local region');
-  } else {
-    applyPriceByCountry('DEFAULT', 'default');
-  }
+  if (localHint) applyPriceByCountry(localHint);
 
-  // 2) Try IP geolocation (no API key needed, CORS-enabled)
   try {
     const res = await fetch('https://ipwho.is/', { cache: 'no-store' });
     if (!res.ok) throw new Error('ipwho failed');
     const data = await res.json();
     if (data && data.success !== false && data.country_code) {
-      const code = String(data.country_code).toUpperCase();
-      applyPriceByCountry(code, 'IP location');
+      applyPriceByCountry(data.country_code);
       return;
     }
   } catch (e) {
-    // Fallback to ipapi.co
     try {
       const res2 = await fetch('https://ipapi.co/json/', { cache: 'no-store' });
       if (!res2.ok) throw new Error('ipapi failed');
       const data2 = await res2.json();
       if (data2 && data2.country_code) {
-        applyPriceByCountry(String(data2.country_code).toUpperCase(), 'IP location');
+        applyPriceByCountry(data2.country_code);
         return;
       }
-    } catch (e2) {
-      // keep local/default fallback
-    }
+    } catch (e2) {}
   }
 }
-
-currencyBtns.forEach(btn => {
-  btn.addEventListener('click', () => {
-    const val = btn.dataset.currency;
-    if (val === 'AUTO') {
-      autoDetectCurrency();
-      return;
-    }
-    currencyBtns.forEach(b => b.classList.remove('active'));
-    btn.classList.add('active');
-    applyPriceByCountry(val, 'manual');
-  });
-});
 
 autoDetectCurrency();
 
@@ -1611,7 +1793,7 @@ filterBtns.forEach(btn => {
   });
 });
 
-/* ============ APP SCREENSHOTS (screenshot_1.jpg → screenshot_8.jpg) ============ */
+/* ============ APP SCREENSHOTS ============ */
 const shotCards = Array.from(document.querySelectorAll('.shot-card'));
 const shotThumbs = Array.from(document.querySelectorAll('.shot-thumb'));
 const shotPrev = document.getElementById('shotPrev');
@@ -1739,47 +1921,114 @@ document.addEventListener('keydown', (e) => {
 
 renderShots();
 
-/* ============ INTERACTIVE WAKE UP CHECK ============ */
+/* ============ LIVE WAKE UP CHECK COUNTDOWN TIMER ============ */
 const delayBtns = document.querySelectorAll('[data-delay]');
 const windowBtns = document.querySelectorAll('[data-window]');
 const delayVal = document.getElementById('delayVal');
 const windowVal = document.getElementById('windowVal');
 const stageScheduleTag = document.getElementById('stageScheduleTag');
-const dialBig = document.getElementById('dialBig');
+const dialBox = document.getElementById('dialBox');
 const dialProgress = document.getElementById('dialProgress');
+const dialKicker = document.getElementById('dialKicker');
+const dialBig = document.getElementById('dialBig');
+const dialSub = document.getElementById('dialSub');
+const dialCaption = document.getElementById('dialCaption');
+const stepCheck = document.getElementById('stepCheck');
+const step3 = document.getElementById('step3');
 const stepCheckTitle = document.getElementById('stepCheckTitle');
 const stepCheckDesc = document.getElementById('stepCheckDesc');
 
-let currentDelay = 10;
-let currentWindow = 1;
+const CIRCUMFERENCE = 540.35; // 2 * PI * 86
+let selectedDelay = 10;   // minutes
+let selectedWindow = 1;   // minutes
+let phase = 'countdown';  // 'countdown' | 'confirm'
+let secondsLeft = selectedDelay * 60;
+let timerId = null;
 
-function updateWakeUpStage() {
-  delayVal.textContent = `${currentDelay} minutes`;
-  windowVal.textContent = `${currentWindow} minute${currentWindow > 1 ? 's' : ''}`;
-  stageScheduleTag.textContent = `+${currentDelay} min follow-up · ${currentWindow} min confirm`;
-  dialBig.textContent = `${String(currentDelay).padStart(2,'0')}:00`;
-  stepCheckTitle.textContent = `2. Wake Up Check (+${currentDelay} min)`;
-  stepCheckDesc.textContent = `Confirm you're awake within ${currentWindow} minute${currentWindow > 1 ? 's' : ''} — otherwise the alarm returns.`;
-  const circumference = 408.4;
-  const progressMap = { 5: 0.22, 10: 0.48, 15: 0.72 };
-  dialProgress.style.strokeDashoffset = circumference * (progressMap[currentDelay] ?? 0.48);
+function formatMMSS(totalSec) {
+  const m = Math.floor(totalSec / 60);
+  const s = totalSec % 60;
+  return `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
 }
 
-delayBtns.forEach(btn => btn.addEventListener('click', () => {
-  delayBtns.forEach(b => b.classList.remove('active'));
-  btn.classList.add('active');
-  currentDelay = Number(btn.dataset.delay);
-  updateWakeUpStage();
-}));
+function renderTimerDial() {
+  const totalSec = (phase === 'countdown' ? selectedDelay : selectedWindow) * 60;
+  const ratio = Math.max(0, Math.min(1, secondsLeft / totalSec));
+  const offset = CIRCUMFERENCE * (1 - ratio);
+  dialProgress.style.strokeDasharray = `${CIRCUMFERENCE}`;
+  dialProgress.style.strokeDashoffset = `${offset}`;
 
-windowBtns.forEach(btn => btn.addEventListener('click', () => {
-  windowBtns.forEach(b => b.classList.remove('active'));
-  btn.classList.add('active');
-  currentWindow = Number(btn.dataset.window);
-  updateWakeUpStage();
-}));
+  dialBig.textContent = formatMMSS(secondsLeft);
 
-updateWakeUpStage();
+  if (phase === 'countdown') {
+    dialBox.setAttribute('data-phase', 'countdown');
+    dialKicker.textContent = 'WAKE UP CHECK';
+    dialSub.textContent = 'UNTIL CHECK';
+    dialCaption.textContent = 'Follow-up fires after your mission';
+    stepCheck.classList.add('highlight');
+    stepCheck.classList.remove('alert');
+    step3.classList.remove('alert');
+  } else {
+    dialBox.setAttribute('data-phase', 'confirm');
+    dialKicker.textContent = 'CONFIRM NOW';
+    dialSub.textContent = 'WAKE UP WINDOW';
+    dialCaption.textContent = 'Confirm you are awake before timer ends';
+    stepCheck.classList.remove('highlight');
+    stepCheck.classList.add('alert');
+  }
+}
+
+function updateScheduleCopy() {
+  delayVal.textContent = `${selectedDelay} minutes`;
+  windowVal.textContent = `${selectedWindow} minute${selectedWindow > 1 ? 's' : ''}`;
+  stageScheduleTag.textContent = `+${selectedDelay} min follow-up · ${selectedWindow} min confirm`;
+  stepCheckTitle.textContent = `2. Wake Up Check (+${selectedDelay} min)`;
+  stepCheckDesc.textContent = `Confirm you're awake within ${selectedWindow} minute${selectedWindow > 1 ? 's' : ''} — otherwise the alarm returns.`;
+}
+
+function startLiveTimer() {
+  clearInterval(timerId);
+  updateScheduleCopy();
+  phase = 'countdown';
+  secondsLeft = selectedDelay * 60;
+  renderTimerDial();
+
+  timerId = setInterval(() => {
+    if (secondsLeft > 0) {
+      secondsLeft -= 1;
+      renderTimerDial();
+    } else if (phase === 'countdown') {
+      phase = 'confirm';
+      secondsLeft = selectedWindow * 60;
+      renderTimerDial();
+    } else {
+      // Loop demo smoothly after confirm window expires
+      phase = 'countdown';
+      secondsLeft = selectedDelay * 60;
+      renderTimerDial();
+    }
+  }, 1000);
+}
+
+delayBtns.forEach(btn => {
+  btn.addEventListener('click', () => {
+    delayBtns.forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    selectedDelay = Number(btn.dataset.delay);
+    startLiveTimer();
+  });
+});
+
+windowBtns.forEach(btn => {
+  btn.addEventListener('click', () => {
+    windowBtns.forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    selectedWindow = Number(btn.dataset.window);
+    startLiveTimer();
+  });
+});
+
+startLiveTimer();
 
 /* Only one FAQ open at a time */
 const faqs = document.querySelectorAll('details.faq');
