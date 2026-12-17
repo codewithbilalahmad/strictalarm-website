@@ -1,0 +1,1793 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>StrictAlarm — Wake up. No snooze. No excuses.</title>
+<meta name="description" content="StrictAlarm is the alarm that makes sure you're actually awake. Solve a mission — Typing, Math, Memory, Step, Shake, Face Movement, Pet Scan, or QR Scan. One-time purchase." />
+<meta name="theme-color" content="#05060a" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* ============ DESIGN TOKENS ============ */
+:root{
+  --bg:#05060a;
+  --bg-elev:#0a0c14;
+  --surface:#10131e;
+  --surface-2:#161a29;
+  --line:rgba(255,255,255,.085);
+  --line-strong:rgba(255,255,255,.16);
+  --text:#f2f5fb;
+  --muted:#94a0ba;
+  --amber:#ffb02e;
+  --amber-2:#ff7a2f;
+  --amber-soft:rgba(255,176,46,.12);
+  --gold-btn:#ffd400;
+  --maxw:1180px;
+  --font-head:'Sora',system-ui,-apple-system,sans-serif;
+  --font-body:'Inter',system-ui,-apple-system,sans-serif;
+
+  /* Mission Accent Colors */
+  --c-math:#6c74f6;
+  --c-object:#2dd4bf;
+  --c-step:#f45d96;
+  --c-typing:#6cc27d;
+  --c-memory:#fb5e7e;
+  --c-trivia:#38bdf8;
+  --c-shake:#eab308;
+  --c-face:#c084fc;
+  --c-qr:#f87171;
+}
+
+/* ============ RESET ============ */
+*,*::before,*::after{box-sizing:border-box;}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;}
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--text);
+  font-family:var(--font-body);
+  font-size:16px;
+  line-height:1.65;
+  -webkit-font-smoothing:antialiased;
+  overflow-x:hidden;
+}
+img,svg{display:block;max-width:100%;}
+a{color:inherit;text-decoration:none;}
+button{font:inherit;cursor:pointer;border:none;background:none;color:inherit;}
+h1,h2,h3,h4{font-family:var(--font-head);line-height:1.12;margin:0;letter-spacing:-.028em;}
+p{margin:0;}
+ul{margin:0;padding:0;list-style:none;}
+
+/* ============ LAYOUT ============ */
+.wrap{width:100%;max-width:var(--maxw);margin-inline:auto;padding-inline:24px;}
+.section-pad{padding:108px 0;position:relative;}
+@media (max-width:720px){ .section-pad{padding:74px 0;} }
+
+.eyebrow{
+  display:inline-flex;align-items:center;gap:8px;
+  font-family:var(--font-head);
+  font-size:11.5px;font-weight:700;letter-spacing:.15em;text-transform:uppercase;
+  color:var(--amber);
+  background:linear-gradient(180deg, rgba(255,176,46,.16), rgba(255,176,46,.07));
+  border:1px solid rgba(255,176,46,.3);
+  padding:7px 15px;border-radius:100px;
+  margin-bottom:20px;
+  box-shadow:0 6px 20px -10px rgba(255,140,46,.5);
+}
+.eyebrow svg{width:14px;height:14px;flex-shrink:0;}
+.section-title{font-size:clamp(2rem,4.3vw,3.1rem);font-weight:800;letter-spacing:-.035em;}
+.section-sub{color:var(--muted);font-size:1.05rem;max-width:60ch;margin-top:15px;line-height:1.72;}
+.center{text-align:center;}
+.center .section-sub{margin-inline:auto;}
+
+/* ============ BUTTONS ============ */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:10px;
+  font-family:var(--font-head);font-weight:700;font-size:.95rem;
+  padding:15px 27px;border-radius:100px;
+  transition:transform .22s cubic-bezier(.2,.7,.3,1), box-shadow .25s ease, background .25s ease, border-color .25s ease;
+  white-space:nowrap;
+  position:relative;
+}
+.btn:active{transform:translateY(1px) scale(.99);}
+.btn-primary{
+  background:linear-gradient(135deg,var(--amber) 0%,var(--amber-2) 100%);
+  color:#1a1004;
+  box-shadow:
+    0 12px 34px -8px rgba(255,140,46,.75),
+    0 0 0 1px rgba(255,255,255,.2) inset,
+    0 1px 0 rgba(255,255,255,.45) inset;
+}
+.btn-primary:hover{
+  box-shadow:
+    0 16px 46px -8px rgba(255,140,46,.95),
+    0 0 0 1px rgba(255,255,255,.3) inset,
+    0 1px 0 rgba(255,255,255,.55) inset;
+  transform:translateY(-2px);
+}
+.btn-ghost{
+  background:rgba(255,255,255,.045);
+  border:1px solid var(--line-strong);
+  color:var(--text);
+  box-shadow:0 1px 0 rgba(255,255,255,.08) inset;
+}
+.btn-ghost:hover{
+  background:rgba(255,255,255,.095);
+  border-color:rgba(255,255,255,.32);
+  transform:translateY(-2px);
+}
+.btn-lg{padding:18px 34px;font-size:1.03rem;}
+
+/* ============ HEADER ============ */
+header{
+  position:sticky;top:0;z-index:100;
+  backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+  background:rgba(5,6,10,.74);
+  border-bottom:1px solid transparent;
+  transition:border-color .3s ease, background .3s ease;
+}
+header.scrolled{border-bottom-color:var(--line);background:rgba(5,6,10,.92);}
+.nav{display:flex;align-items:center;justify-content:space-between;height:74px;}
+.brand{display:flex;align-items:center;gap:11px;font-family:var(--font-head);font-weight:800;font-size:1.09rem;letter-spacing:-.02em;}
+.brand-mark{
+  width:36px;height:36px;border-radius:11px;
+  display:grid;place-items:center;
+  background:linear-gradient(140deg,var(--amber),var(--amber-2));
+  box-shadow:0 0 26px -4px rgba(255,140,46,.8), 0 1px 0 rgba(255,255,255,.4) inset;
+  flex-shrink:0;
+}
+.brand-mark svg{width:20px;height:20px;}
+.nav-links{display:flex;align-items:center;gap:28px;}
+.nav-links a{font-size:.92rem;color:var(--muted);font-weight:500;transition:color .2s;}
+.nav-links a:hover{color:var(--text);}
+.nav-cta{padding:10px 20px;font-size:.88rem;}
+@media (max-width:980px){ .nav-links{display:none;} }
+
+/* ============ HERO ============ */
+.hero{position:relative;padding:68px 0 104px;overflow:hidden;}
+.hero::before{
+  content:'';position:absolute;inset:0;
+  background:
+    radial-gradient(75% 55% at 50% 108%, rgba(255,122,47,.30) 0%, rgba(255,176,46,.10) 40%, transparent 72%),
+    radial-gradient(55% 45% at 84% 8%, rgba(136,146,48,.15) 0%, transparent 62%),
+    radial-gradient(45% 40% at 12% 20%, rgba(108,116,246,.12) 0%, transparent 65%);
+  pointer-events:none;
+}
+.hero::after{
+  content:'';position:absolute;inset:0;
+  background-image:radial-gradient(rgba(255,255,255,.05) 1px, transparent 1px);
+  background-size:36px 36px;
+  mask-image:radial-gradient(68% 60% at 50% 40%, #000 0%, transparent 76%);
+  -webkit-mask-image:radial-gradient(68% 60% at 50% 40%, #000 0%, transparent 76%);
+  pointer-events:none;
+}
+.hero-grid{
+  position:relative;z-index:2;
+  display:grid;grid-template-columns:1.05fr .95fr;gap:60px;align-items:center;
+}
+@media (max-width:960px){
+  .hero-grid{grid-template-columns:1fr;gap:56px;}
+  .hero-copy{text-align:center;}
+  .hero-copy .hero-actions{justify-content:center;}
+  .hero-copy .trust{justify-content:center;}
+}
+h1.hero-title{
+  font-size:clamp(2.6rem,5.7vw,4.25rem);
+  font-weight:800;line-height:1.03;letter-spacing:-.04em;
+}
+.hero-title .grad{
+  background:linear-gradient(100deg,var(--amber) 0%,#ff9a3d 48%,#ffd480 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+.hero-sub{
+  margin-top:22px;font-size:clamp(1.03rem,1.6vw,1.19rem);
+  color:var(--muted);max-width:53ch;line-height:1.72;
+}
+.hero-actions{display:flex;flex-wrap:wrap;gap:14px;margin-top:34px;}
+.trust{
+  display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;
+  margin-top:28px;font-size:.88rem;color:var(--muted);font-weight:500;
+}
+.trust-item{display:inline-flex;align-items:center;gap:8px;}
+.trust-item svg{width:15px;height:15px;color:var(--amber);flex-shrink:0;}
+.trust .dot{width:3px;height:3px;border-radius:50%;background:rgba(255,255,255,.25);}
+
+/* ============ HERO PHONE MOCKUP ============ */
+.phone-wrap{position:relative;display:flex;justify-content:center;perspective:1400px;}
+.phone-glow{
+  position:absolute;width:430px;height:430px;border-radius:50%;
+  background:radial-gradient(circle,rgba(190,185,45,.28),rgba(255,140,46,.18) 45%,transparent 70%);
+  filter:blur(54px);top:50%;left:50%;transform:translate(-50%,-50%);
+  pointer-events:none;
+}
+.phone-ring{
+  position:absolute;width:390px;height:390px;border-radius:50%;
+  border:1px solid rgba(255,255,255,.055);
+  top:50%;left:50%;transform:translate(-50%,-50%);
+  pointer-events:none;
+}
+.phone-ring.r2{width:470px;height:470px;border-color:rgba(255,255,255,.028);}
+.phone{
+  position:relative;width:314px;height:648px;border-radius:48px;padding:11px;
+  background:linear-gradient(155deg,#303646 0%,#0d1017 55%,#1b2030 100%);
+  box-shadow:0 52px 100px -30px rgba(0,0,0,.97), 0 0 0 1px rgba(255,255,255,.085), 0 0 68px -18px rgba(255,220,40,.28);
+  transform:rotateY(-6deg) rotateX(2deg);
+  transition:transform .6s cubic-bezier(.2,.7,.3,1);
+}
+.phone:hover{transform:rotateY(-1.5deg) rotateX(0deg);}
+@media (max-width:960px){ .phone{transform:none;} .phone:hover{transform:none;} }
+
+.phone-screen{
+  position:relative;height:100%;border-radius:38px;overflow:hidden;background:#12140f;
+  display:flex;flex-direction:column;align-items:center;padding:56px 20px 26px;
+  border:1px solid rgba(255,255,255,.04);
+}
+.phone-screen::before{
+  content:'';position:absolute;inset:0;
+  background:
+    radial-gradient(78% 42% at 50% 47%, rgba(136,134,38,.44) 0%, rgba(92,90,26,.22) 44%, transparent 72%),
+    linear-gradient(180deg,#0f1017 0%,#13150f 32%,#14160f 68%,#10110e 100%);
+  pointer-events:none;
+}
+.notch{position:absolute;top:11px;left:50%;transform:translateX(-50%);width:82px;height:20px;border-radius:100px;background:#06070b;z-index:5;}
+.alarm-content{position:relative;z-index:2;width:100%;height:100%;display:flex;flex-direction:column;align-items:center;}
+.alarm-pill{
+  display:inline-flex;align-items:center;gap:7px;padding:7px 16px;border-radius:100px;
+  background:rgba(255,255,255,.065);border:1px solid rgba(255,255,255,.06);
+  color:#f5c800;font-family:var(--font-head);font-size:11.5px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;margin-top:6px;
+}
+.alarm-pill svg{width:14px;height:14px;}
+.alarm-time-wrap{display:flex;align-items:baseline;justify-content:center;margin-top:24px;color:#f3f4f8;line-height:1;}
+.alarm-time-digits{font-size:4.35rem;font-weight:800;letter-spacing:-.04em;font-variant-numeric:tabular-nums;}
+.alarm-time-ampm{font-size:1.22rem;font-weight:600;margin-left:5px;color:#eceef4;transform:translateY(-2px);}
+.alarm-date{margin-top:10px;font-size:.95rem;font-weight:500;color:#b4b7be;}
+.alarm-spacer{flex:1;min-height:120px;}
+.alarm-mission-card{
+  width:100%;display:flex;align-items:center;gap:15px;
+  background:rgba(28,30,27,.86);border:1px solid rgba(255,255,255,.055);
+  border-radius:18px;padding:15px 16px;backdrop-filter:blur(8px);box-shadow:0 14px 32px -18px rgba(0,0,0,.85);
+}
+.alarm-mission-ico{width:52px;height:52px;border-radius:15px;background:#6cc27d;display:grid;place-items:center;color:#fff;flex-shrink:0;box-shadow:0 8px 20px -8px rgba(108,194,125,.65);}
+.alarm-mission-ico svg{width:26px;height:26px;}
+.alarm-mission-text{display:flex;flex-direction:column;gap:2px;text-align:left;}
+.alarm-mission-label{font-size:.72rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#8e9287;}
+.alarm-mission-name{font-size:1.34rem;font-weight:700;color:#fff;line-height:1.15;}
+.alarm-caption{margin-top:16px;font-size:.82rem;line-height:1.48;color:#9da0a7;text-align:center;max-width:26ch;}
+.alarm-start-btn{
+  width:100%;margin-top:18px;padding:17px 24px;border-radius:100px;
+  background:#ffd400;color:#111214;font-size:1.08rem;font-weight:700;
+  display:flex;align-items:center;justify-content:center;position:relative;box-shadow:0 12px 30px -10px rgba(255,212,0,.55);
+}
+.alarm-start-btn .arrow{position:absolute;right:24px;display:inline-flex;}
+.alarm-start-btn .arrow svg{width:20px;height:20px;}
+
+.float-badge{
+  position:absolute;top:9%;left:-18px;display:flex;align-items:center;gap:9px;
+  background:rgba(16,19,29,.94);border:1px solid var(--line-strong);backdrop-filter:blur(12px);
+  border-radius:14px;padding:11px 15px;font-size:.78rem;font-weight:700;font-family:var(--font-head);
+  box-shadow:0 18px 40px -18px rgba(0,0,0,.96);animation:float 5s ease-in-out infinite;z-index:4;white-space:nowrap;
+}
+.float-badge .dot-pulse{width:8px;height:8px;border-radius:50%;background:#ffd400;box-shadow:0 0 0 0 rgba(255,212,0,.7);animation:pulse 2s infinite;}
+.float-badge.b2{top:auto;bottom:12%;left:auto;right:-22px;animation-delay:-2.5s;}
+@keyframes float{0%,100%{transform:translateY(0);}50%{transform:translateY(-10px);}}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(255,212,0,.65);}70%{box-shadow:0 0 0 12px rgba(255,212,0,0);}100%{box-shadow:0 0 0 0 rgba(255,212,0,0);}}
+@media (max-width:960px){ .float-badge{left:0;font-size:.72rem;padding:9px 12px;} .float-badge.b2{right:0;} }
+@media (max-width:380px){ .phone{width:286px;height:596px;} .alarm-time-digits{font-size:3.9rem;} }
+
+/* ============ PROBLEM ============ */
+.problem{background:linear-gradient(180deg,transparent,rgba(255,122,47,.04),transparent);}
+.problem-inner{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:center;}
+@media (max-width:880px){ .problem-inner{grid-template-columns:1fr;gap:36px;} }
+.problem-lines{display:flex;flex-direction:column;gap:14px;margin-top:26px;}
+.problem-line{display:flex;gap:14px;align-items:flex-start;font-size:1.04rem;color:var(--muted);}
+.problem-line .x{flex-shrink:0;width:26px;height:26px;border-radius:8px;display:grid;place-items:center;margin-top:1px;background:rgba(255,90,90,.11);border:1px solid rgba(255,90,90,.3);color:#ff6b6b;}
+.problem-line .x svg{width:13px;height:13px;}
+.problem-line strong{color:var(--text);font-weight:600;}
+.pull-quote{border-left:3px solid var(--amber);padding:8px 0 8px 22px;font-family:var(--font-head);font-size:clamp(1.15rem,2.1vw,1.52rem);font-weight:600;line-height:1.45;letter-spacing:-.015em;color:var(--text);}
+.pull-quote .hl{background:linear-gradient(100deg,var(--amber),#ff9a3d);-webkit-background-clip:text;background-clip:text;color:transparent;}
+
+/* ============ HOW IT WORKS ============ */
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:22px;margin-top:54px;}
+@media (max-width:1000px){ .steps{grid-template-columns:repeat(2,1fr);} }
+@media (max-width:600px){ .steps{grid-template-columns:1fr;} }
+.step{
+  position:relative;background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.014));
+  border:1px solid var(--line);border-radius:20px;padding:26px 22px 24px;
+  transition:border-color .3s ease, transform .3s ease, box-shadow .3s ease;box-shadow:0 1px 0 rgba(255,255,255,.07) inset;
+}
+.step:hover{border-color:rgba(255,176,46,.35);transform:translateY(-4px);box-shadow:0 24px 50px -26px rgba(255,140,46,.65), 0 1px 0 rgba(255,255,255,.12) inset;}
+.step-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;}
+.step-num{font-family:var(--font-head);font-size:.78rem;font-weight:700;letter-spacing:.12em;color:var(--amber);}
+.step-ico{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:var(--amber-soft);border:1px solid rgba(255,176,46,.24);color:var(--amber);}
+.step-ico svg{width:17px;height:17px;}
+.step h3{font-size:1.06rem;font-weight:700;margin-bottom:9px;}
+.step p{font-size:.92rem;color:var(--muted);line-height:1.62;}
+
+/* ============ MISSIONS SHOWCASE ============ */
+.missions{background:linear-gradient(180deg,transparent,rgba(88,116,255,.045),transparent);}
+.mission-toolbar{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:36px;}
+.filter-btn{
+  display:inline-flex;align-items:center;gap:8px;padding:10px 18px;border-radius:100px;
+  font-family:var(--font-head);font-size:.84rem;font-weight:600;
+  background:rgba(255,255,255,.04);border:1px solid var(--line);color:var(--muted);transition:all .25s ease;
+}
+.filter-btn:hover{border-color:rgba(255,255,255,.22);color:var(--text);}
+.filter-btn.active{background:linear-gradient(135deg,var(--amber),var(--amber-2));color:#1a1004;border-color:transparent;box-shadow:0 8px 24px -10px rgba(255,140,46,.85);}
+.filter-count{font-size:.72rem;padding:2px 7px;border-radius:100px;background:rgba(0,0,0,.18);}
+.filter-btn:not(.active) .filter-count{background:rgba(255,255,255,.08);color:var(--text);}
+
+.mission-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:38px;}
+@media (max-width:980px){ .mission-grid{grid-template-columns:repeat(2,1fr);} }
+@media (max-width:620px){ .mission-grid{grid-template-columns:1fr;} }
+.mission-card{
+  --accent:var(--amber);position:relative;background:linear-gradient(180deg,var(--surface-2),var(--surface));
+  border:1px solid var(--line);border-radius:22px;padding:26px 24px;overflow:hidden;
+  display:flex;flex-direction:column;transition:transform .35s cubic-bezier(.2,.7,.3,1), border-color .35s, box-shadow .35s, opacity .3s;
+  box-shadow:0 1px 0 rgba(255,255,255,.06) inset;
+}
+.mission-card::before{content:'';position:absolute;top:-55%;left:-15%;width:70%;height:120%;background:radial-gradient(circle, color-mix(in srgb, var(--accent) 24%, transparent), transparent 68%);opacity:0;transition:opacity .4s ease;pointer-events:none;}
+.mission-card:hover{transform:translateY(-6px);border-color:color-mix(in srgb, var(--accent) 48%, transparent);box-shadow:0 28px 60px -28px color-mix(in srgb, var(--accent) 55%, transparent), 0 1px 0 rgba(255,255,255,.12) inset;}
+.mission-card:hover::before{opacity:1;}
+.mission-card.hidden{display:none;}
+.mission-top{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:20px;position:relative;z-index:1;}
+.mission-icon{position:relative;width:54px;height:54px;border-radius:16px;display:grid;place-items:center;background:var(--accent);color:#fff;box-shadow:0 12px 28px -10px var(--accent), 0 1px 0 rgba(255,255,255,.35) inset;}
+.mission-icon > svg{width:27px;height:27px;}
+.mission-crown{position:absolute;right:-4px;bottom:-4px;width:22px;height:22px;border-radius:50%;background:#0d0f16;border:1.5px solid rgba(255,255,255,.16);display:grid;place-items:center;color:#ffd166;}
+.mission-crown svg{width:11px;height:11px;}
+.mission-badges{display:flex;gap:6px;}
+.badge-cat{font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:5px 10px;border-radius:100px;background:rgba(255,255,255,.055);border:1px solid var(--line);color:var(--muted);}
+.badge-premium{font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:5px 10px;border-radius:100px;background:var(--amber-soft);border:1px solid rgba(255,176,46,.3);color:var(--amber);}
+.mission-card h3{font-size:1.16rem;font-weight:700;margin-bottom:10px;position:relative;z-index:1;}
+.mission-card p{font-size:.92rem;color:var(--muted);line-height:1.66;position:relative;z-index:1;}
+.mission-foot{margin-top:auto;padding-top:20px;display:flex;align-items:center;gap:8px;font-size:.8rem;font-weight:600;color:color-mix(in srgb, var(--accent) 85%, #fff);position:relative;z-index:1;}
+.mission-foot .dot{width:6px;height:6px;border-radius:50%;background:var(--accent);}
+
+/* ============ APP SCREENSHOTS SECTION ============ */
+.screenshots-section{
+  position:relative;overflow:hidden;
+  background:linear-gradient(180deg, transparent, rgba(255,176,46,.05) 45%, rgba(108,116,246,.04) 75%, transparent);
+}
+.screenshots-section::before{
+  content:'';position:absolute;inset:0;
+  background:
+    radial-gradient(48% 42% at 50% 36%, rgba(255,176,46,.15) 0%, transparent 68%),
+    radial-gradient(40% 40% at 85% 82%, rgba(108,116,246,.10) 0%, transparent 70%);
+  pointer-events:none;
+}
+.shots-wrap{position:relative;z-index:2;}
+
+.shots-toolbar{
+  display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:12px;
+  margin-top:28px;
+}
+.view-toggle{
+  display:inline-flex;align-items:center;gap:4px;
+  padding:4px;border-radius:100px;
+  background:rgba(255,255,255,.045);
+  border:1px solid var(--line);
+}
+.view-btn{
+  padding:8px 16px;border-radius:100px;
+  font-family:var(--font-head);font-size:.82rem;font-weight:700;
+  color:var(--muted);transition:all .22s ease;
+}
+.view-btn:hover{color:#fff;}
+.view-btn.active{
+  background:linear-gradient(135deg,var(--amber),var(--amber-2));
+  color:#1a1004;box-shadow:0 6px 18px -8px rgba(255,140,46,.85);
+}
+.shots-count-pill{
+  font-family:var(--font-head);font-size:.8rem;font-weight:700;
+  color:var(--amber);background:var(--amber-soft);
+  border:1px solid rgba(255,176,46,.28);
+  padding:9px 16px;border-radius:100px;
+}
+
+/* --- CAROUSEL VIEW --- */
+.shots-stage{margin-top:26px;display:flex;flex-direction:column;align-items:center;}
+.shots-carousel{
+  position:relative;width:100%;
+  display:flex;align-items:center;justify-content:center;
+  min-height:565px;
+}
+@media (max-width:740px){ .shots-carousel{min-height:520px;} }
+
+.shot-card{
+  position:absolute;
+  width:300px;
+  transition:transform .55s cubic-bezier(.2,.75,.25,1), opacity .45s ease, filter .45s ease;
+  cursor:pointer;user-select:none;
+}
+.shot-card .shot-frame{
+  width:100%;
+  border-radius:24px;
+  padding:8px;
+  background:linear-gradient(155deg,#303646 0%,#0d1017 55%,#1b2030 100%);
+  box-shadow:
+    0 42px 90px -32px rgba(0,0,0,.96),
+    0 0 0 1px rgba(255,255,255,.1),
+    0 0 60px -18px rgba(255,176,46,.45);
+}
+.shot-img{
+  width:100%;
+  aspect-ratio: 9 / 16;
+  object-fit: cover;
+  border-radius: 17px;
+  display: block;
+  background: #0d1017;
+}
+@media (max-width:740px){ .shot-card{width:276px;} }
+
+.shot-card[data-pos="active"]{z-index:5;opacity:1;transform:translateX(0) scale(1) rotateY(0deg);filter:none;}
+.shot-card[data-pos="prev"]{z-index:3;opacity:.66;transform:translateX(-330px) scale(.84) rotateY(12deg);filter:brightness(.72) saturate(.85);}
+.shot-card[data-pos="next"]{z-index:3;opacity:.66;transform:translateX(330px) scale(.84) rotateY(-12deg);filter:brightness(.72) saturate(.85);}
+.shot-card[data-pos="hidden"]{z-index:1;opacity:0;pointer-events:none;transform:translateX(0) scale(.72);}
+@media (max-width:1120px){
+  .shot-card[data-pos="prev"]{transform:translateX(-265px) scale(.8) rotateY(10deg);}
+  .shot-card[data-pos="next"]{transform:translateX(265px) scale(.8) rotateY(-10deg);}
+}
+@media (max-width:840px){
+  .shot-card[data-pos="prev"]{opacity:0;pointer-events:none;transform:translateX(-170px) scale(.8);}
+  .shot-card[data-pos="next"]{opacity:0;pointer-events:none;transform:translateX(170px) scale(.8);}
+}
+
+.shot-arrow{
+  position:absolute;top:50%;transform:translateY(-50%);z-index:8;
+  width:48px;height:48px;border-radius:50%;display:grid;place-items:center;
+  background:rgba(16,19,29,.88);border:1px solid var(--line-strong);color:#fff;
+  backdrop-filter:blur(10px);box-shadow:0 14px 30px -14px rgba(0,0,0,.9);transition:all .22s ease;
+}
+.shot-arrow:hover{background:linear-gradient(135deg,var(--amber),var(--amber-2));color:#1a1004;border-color:transparent;transform:translateY(-50%) scale(1.06);}
+.shot-arrow.prev{left:clamp(0px, 4vw, 42px);}
+.shot-arrow.next{right:clamp(0px, 4vw, 42px);}
+.shot-arrow svg{width:20px;height:20px;}
+
+.shot-meta{margin-top:24px;text-align:center;max-width:560px;min-height:84px;}
+.shot-meta-tag{
+  display:inline-flex;align-items:center;gap:6px;
+  font-family:var(--font-head);font-size:.72rem;font-weight:700;
+  letter-spacing:.12em;text-transform:uppercase;color:var(--amber);
+  background:var(--amber-soft);border:1px solid rgba(255,176,46,.28);
+  padding:5px 12px;border-radius:100px;margin-bottom:10px;
+}
+.shot-meta h3{font-size:1.32rem;font-weight:700;margin-bottom:6px;}
+.shot-meta p{font-size:.94rem;color:var(--muted);line-height:1.6;}
+
+.shot-thumbs{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:20px;}
+.shot-thumb{
+  display:inline-flex;align-items:center;gap:6px;padding:8px 13px;border-radius:100px;
+  background:rgba(255,255,255,.04);border:1px solid var(--line);color:var(--muted);
+  font-family:var(--font-head);font-size:.78rem;font-weight:600;transition:all .22s ease;
+}
+.shot-thumb:hover{border-color:rgba(255,255,255,.24);color:#fff;}
+.shot-thumb.active{background:linear-gradient(135deg,var(--amber),var(--amber-2));color:#1a1004;border-color:transparent;box-shadow:0 8px 22px -9px rgba(255,140,46,.85);}
+.shot-thumb .num{font-size:.68rem;opacity:.75;}
+
+/* --- ALL 8 SEQUENCE GRID VIEW --- */
+.shots-grid-view{
+  display:none;
+  grid-template-columns:repeat(4,1fr);
+  gap:22px;
+  margin-top:34px;
+}
+.shots-grid-view.active{display:grid;}
+.shots-grid-view.hidden{display:none;}
+.shots-carousel-wrap.hidden{display:none;}
+@media (max-width:1040px){ .shots-grid-view.active{grid-template-columns:repeat(3,1fr);} }
+@media (max-width:780px){ .shots-grid-view.active{grid-template-columns:repeat(2,1fr);} }
+@media (max-width:500px){ .shots-grid-view.active{grid-template-columns:1fr;max-width:300px;margin-inline:auto;} }
+
+.grid-shot-item{
+  position:relative;cursor:pointer;border-radius:24px;padding:8px;
+  background:linear-gradient(155deg,#2d3342 0%,#0d1017 55%,#1a1f2e 100%);
+  border:1px solid var(--line);
+  box-shadow:0 26px 60px -28px rgba(0,0,0,.92), 0 0 0 1px rgba(255,255,255,.06);
+  transition:transform .3s cubic-bezier(.2,.7,.3,1), border-color .3s, box-shadow .3s;
+}
+.grid-shot-item:hover{
+  transform:translateY(-6px);
+  border-color:rgba(255,176,46,.48);
+  box-shadow:0 34px 72px -28px rgba(255,140,46,.55), 0 0 0 1px rgba(255,176,46,.25);
+}
+.grid-shot-item .shot-img{border-radius:17px;}
+.grid-shot-cap{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  padding:11px 8px 4px;
+  font-family:var(--font-head);font-size:.8rem;font-weight:700;color:#fff;
+}
+.grid-shot-cap span.stepno{color:var(--amber);font-size:.72rem;}
+
+/* ============ LIGHTBOX MODAL ============ */
+.lightbox{
+  position:fixed;inset:0;z-index:200;
+  background:rgba(4,5,9,.9);
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  display:flex;align-items:center;justify-content:center;
+  padding:24px;
+  opacity:0;pointer-events:none;
+  transition:opacity .3s ease;
+}
+.lightbox.open{opacity:1;pointer-events:auto;}
+.lightbox-inner{
+  position:relative;max-width:400px;width:100%;
+  transform:scale(.92);transition:transform .32s cubic-bezier(.2,.75,.25,1);
+}
+.lightbox.open .lightbox-inner{transform:scale(1);}
+.lightbox-phone{
+  width:100%;border-radius:26px;padding:9px;
+  background:linear-gradient(155deg,#303646 0%,#0d1017 55%,#1b2030 100%);
+  box-shadow:0 50px 110px -30px rgba(0,0,0,.98), 0 0 0 1px rgba(255,255,255,.1);
+  position:relative;
+}
+.lightbox-phone .shot-img{
+  border-radius:18px;
+  max-height:72vh;
+  object-fit:contain;
+  background:#0a0c12;
+}
+.lightbox-close{
+  position:absolute;top:-50px;right:0;
+  width:40px;height:40px;border-radius:50%;
+  background:rgba(255,255,255,.08);border:1px solid var(--line-strong);
+  color:#fff;display:grid;place-items:center;transition:background .2s;
+}
+.lightbox-close:hover{background:rgba(255,255,255,.18);}
+.lightbox-close svg{width:18px;height:18px;}
+.lightbox-caption{text-align:center;margin-top:14px;}
+.lightbox-caption h4{font-size:1.1rem;font-weight:700;color:#fff;}
+.lightbox-caption p{font-size:.86rem;color:var(--muted);margin-top:4px;}
+
+/* ============ WAKE UP CHECK (INTERACTIVE SHOWCASE) ============ */
+.wakeup-section{position:relative;overflow:hidden;}
+.wakeup-section::before{
+  content:'';position:absolute;inset:0;
+  background:
+    radial-gradient(55% 65% at 78% 45%, rgba(255,176,46,.13) 0%, transparent 65%),
+    radial-gradient(45% 50% at 15% 75%, rgba(108,116,246,.10) 0%, transparent 65%);
+  pointer-events:none;
+}
+.wakeup-grid{position:relative;z-index:2;display:grid;grid-template-columns:1fr 1.05fr;gap:60px;align-items:center;}
+@media (max-width:960px){ .wakeup-grid{grid-template-columns:1fr;gap:44px;} }
+.wakeup-copy .section-title{margin-bottom:16px;}
+.wakeup-copy .section-sub{margin-top:12px;}
+.wakeup-banner-note{
+  margin-top:24px;display:inline-flex;align-items:center;gap:12px;padding:14px 18px;border-radius:16px;
+  background:linear-gradient(135deg, rgba(255,176,46,.14), rgba(255,122,47,.06));
+  border:1px solid rgba(255,176,46,.32);font-family:var(--font-head);font-size:.94rem;font-weight:700;color:#fff;
+  box-shadow:0 14px 34px -18px rgba(255,140,46,.8);
+}
+.wakeup-banner-note .shield{width:32px;height:32px;border-radius:10px;flex-shrink:0;display:grid;place-items:center;background:linear-gradient(140deg,var(--amber),var(--amber-2));color:#1a1004;}
+.wakeup-banner-note .shield svg{width:17px;height:17px;}
+
+.wakeup-controls{margin-top:30px;display:flex;flex-direction:column;gap:18px;}
+.control-group{background:rgba(255,255,255,.028);border:1px solid var(--line);border-radius:18px;padding:16px 18px;}
+.control-label{display:flex;align-items:center;justify-content:space-between;font-size:.78rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:12px;}
+.control-label span.val{color:var(--amber);font-family:var(--font-head);}
+.pill-row{display:flex;flex-wrap:wrap;gap:8px;}
+.preset-pill{
+  padding:8px 16px;border-radius:100px;font-family:var(--font-head);font-size:.84rem;font-weight:700;
+  background:rgba(255,255,255,.045);border:1px solid var(--line);color:var(--muted);transition:all .22s ease;
+}
+.preset-pill:hover{color:#fff;border-color:rgba(255,255,255,.25);}
+.preset-pill.active{background:linear-gradient(135deg,var(--amber),var(--amber-2));color:#1a1004;border-color:transparent;box-shadow:0 8px 20px -8px rgba(255,140,46,.85);}
+
+.wakeup-stage{
+  position:relative;background:linear-gradient(160deg,var(--surface-2) 0%,var(--surface) 55%,#0d1019 100%);
+  border:1px solid var(--line-strong);border-radius:28px;padding:28px;
+  box-shadow:0 45px 90px -40px rgba(0,0,0,.95), 0 0 80px -30px rgba(255,140,46,.35), 0 1px 0 rgba(255,255,255,.1) inset;
+}
+@media (max-width:520px){ .wakeup-stage{padding:20px;} }
+.stage-topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:22px;padding-bottom:16px;border-bottom:1px solid var(--line);}
+.stage-status{display:inline-flex;align-items:center;gap:8px;font-family:var(--font-head);font-size:.78rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--amber);}
+.stage-status .pulse-dot{width:8px;height:8px;border-radius:50%;background:var(--amber);box-shadow:0 0 0 0 rgba(255,176,46,.7);animation:pulse 2s infinite;}
+.stage-tag{font-size:.76rem;font-weight:600;color:var(--muted);background:rgba(255,255,255,.05);border:1px solid var(--line);padding:5px 12px;border-radius:100px;}
+.stage-main{display:grid;grid-template-columns:220px 1fr;gap:24px;align-items:center;}
+@media (max-width:760px){ .stage-main{grid-template-columns:1fr;gap:24px;} }
+.dial-box{display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;background:radial-gradient(circle at 50% 50%, rgba(255,176,46,.10), rgba(10,12,20,.65) 70%);border:1px solid var(--line);border-radius:22px;padding:22px 14px;}
+.dial-svg{width:164px;height:164px;transform:rotate(-90deg);}
+.dial-track{fill:none;stroke:rgba(255,255,255,.08);stroke-width:8;}
+.dial-progress{fill:none;stroke:url(#amberGrad);stroke-width:8;stroke-linecap:round;stroke-dasharray:408;stroke-dashoffset:110;transition:stroke-dashoffset .6s cubic-bezier(.2,.7,.3,1);filter:drop-shadow(0 0 10px rgba(255,176,46,.65));}
+.dial-center{position:absolute;top:50%;left:50%;transform:translate(-50%,-54%);text-align:center;pointer-events:none;}
+.dial-big{font-family:var(--font-head);font-size:2.15rem;font-weight:800;line-height:1;color:#fff;letter-spacing:-.03em;}
+.dial-sub{font-size:.72rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--amber);margin-top:5px;}
+.dial-caption{margin-top:14px;font-size:.78rem;color:var(--muted);text-align:center;}
+.stage-steps{display:flex;flex-direction:column;gap:12px;position:relative;}
+.stage-step{display:flex;gap:13px;align-items:flex-start;background:rgba(255,255,255,.03);border:1px solid var(--line);border-radius:16px;padding:14px 15px;transition:border-color .3s, background .3s, transform .3s;}
+.stage-step.highlight{border-color:rgba(255,176,46,.42);background:linear-gradient(120deg, rgba(255,176,46,.13), rgba(255,122,47,.04));box-shadow:0 10px 28px -16px rgba(255,140,46,.8);}
+.step-badge{width:30px;height:30px;border-radius:10px;flex-shrink:0;display:grid;place-items:center;background:rgba(255,255,255,.06);border:1px solid var(--line-strong);color:var(--text);}
+.stage-step.highlight .step-badge{background:linear-gradient(140deg,var(--amber),var(--amber-2));border-color:transparent;color:#1a1004;}
+.step-badge svg{width:15px;height:15px;}
+.stage-step-text strong{display:block;font-family:var(--font-head);font-size:.9rem;font-weight:700;color:#fff;margin-bottom:2px;}
+.stage-step-text span{display:block;font-size:.82rem;color:var(--muted);line-height:1.45;}
+
+/* ============ FEATURES ============ */
+.features{background:linear-gradient(180deg,transparent,rgba(255,122,47,.035),transparent);}
+.feature-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:20px;margin-top:52px;}
+@media (max-width:760px){ .feature-grid{grid-template-columns:1fr;} }
+.feature{display:flex;gap:18px;align-items:flex-start;background:rgba(255,255,255,.03);border:1px solid var(--line);border-radius:20px;padding:26px 24px;transition:border-color .3s, background .3s, transform .3s;box-shadow:0 1px 0 rgba(255,255,255,.06) inset;}
+.feature:hover{border-color:rgba(255,176,46,.3);background:rgba(255,176,46,.045);transform:translateY(-3px);}
+.feature-ico{flex-shrink:0;width:46px;height:46px;border-radius:14px;display:grid;place-items:center;background:var(--amber-soft);border:1px solid rgba(255,176,46,.24);color:var(--amber);}
+.feature-ico svg{width:22px;height:22px;}
+.feature h3{font-size:1.03rem;font-weight:700;margin-bottom:7px;}
+.feature p{font-size:.91rem;color:var(--muted);line-height:1.62;}
+
+/* ============ PRICING (DYNAMIC CURRENCY) ============ */
+.pricing-card{position:relative;max-width:560px;margin:52px auto 0;background:linear-gradient(180deg,var(--surface-2),var(--surface));border:1px solid rgba(255,176,46,.32);border-radius:28px;padding:44px 40px;text-align:center;box-shadow:0 40px 100px -50px rgba(255,140,46,.8), 0 1px 0 rgba(255,255,255,.1) inset;overflow:hidden;}
+.pricing-card::before{content:'';position:absolute;top:-120px;left:50%;transform:translateX(-50%);width:340px;height:240px;background:radial-gradient(ellipse,rgba(255,140,46,.32),transparent 70%);filter:blur(30px);pointer-events:none;}
+.price-top{position:relative;z-index:1;}
+.price-badge{display:inline-block;font-size:.72rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--amber);background:var(--amber-soft);border:1px solid rgba(255,176,46,.28);padding:6px 14px;border-radius:100px;margin-bottom:18px;}
+.price{font-family:var(--font-head);font-size:clamp(3rem,7vw,4.2rem);font-weight:800;letter-spacing:-.04em;line-height:1;background:linear-gradient(180deg,#fff 20%,#ffc470 100%);-webkit-background-clip:text;background-clip:text;color:transparent;}
+.price-note{color:var(--muted);font-size:.95rem;margin-top:10px;}
+
+/* Currency Switcher */
+.currency-bar{
+  display:inline-flex;align-items:center;gap:6px;
+  margin-top:16px;padding:5px 6px;border-radius:100px;
+  background:rgba(255,255,255,.045);border:1px solid var(--line);
+  position:relative;z-index:2;
+}
+.currency-bar button{
+  padding:5px 11px;border-radius:100px;
+  font-family:var(--font-head);font-size:.72rem;font-weight:700;
+  color:var(--muted);transition:all .2s ease;
+}
+.currency-bar button:hover{color:#fff;}
+.currency-bar button.active{
+  background:linear-gradient(135deg,var(--amber),var(--amber-2));
+  color:#1a1004;
+}
+.currency-detected{
+  font-size:.72rem;color:var(--muted);margin-top:8px;display:block;
+}
+
+.price-list{text-align:left;margin:30px 0 34px;display:flex;flex-direction:column;gap:14px;position:relative;z-index:1;}
+.price-list li{display:flex;gap:12px;align-items:center;font-size:.96rem;}
+.price-list .tick{flex-shrink:0;width:21px;height:21px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(140deg,var(--amber),var(--amber-2));color:#1a1004;}
+.price-list .tick svg{width:12px;height:12px;}
+.pricing-card .btn{width:100%;position:relative;z-index:1;}
+.price-foot{margin-top:20px;font-size:.85rem;color:var(--muted);position:relative;z-index:1;}
+
+/* ============ AUDIENCE ============ */
+.audience-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-top:52px;}
+@media (max-width:940px){ .audience-grid{grid-template-columns:repeat(2,1fr);} }
+@media (max-width:560px){ .audience-grid{grid-template-columns:1fr;} }
+.audience{background:rgba(255,255,255,.028);border:1px solid var(--line);border-radius:18px;padding:24px 22px;transition:border-color .3s, transform .3s;box-shadow:0 1px 0 rgba(255,255,255,.06) inset;}
+.audience:hover{border-color:rgba(255,176,46,.3);transform:translateY(-4px);}
+.audience-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;}
+.audience .num{font-family:var(--font-head);font-size:.78rem;font-weight:700;color:var(--amber);letter-spacing:.1em;}
+.audience-ico{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:rgba(255,176,46,.1);color:var(--amber);}
+.audience-ico svg{width:15px;height:15px;}
+.audience p{font-size:.95rem;color:var(--muted);line-height:1.55;}
+.audience strong{color:var(--text);font-weight:600;}
+
+/* ============ FAQ ============ */
+.faq-list{max-width:820px;margin:52px auto 0;display:flex;flex-direction:column;gap:12px;}
+details.faq{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:0 24px;transition:border-color .25s ease, background .25s ease;}
+details.faq[open]{border-color:rgba(255,176,46,.32);background:var(--surface-2);}
+details.faq summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:20px;padding:21px 0;font-family:var(--font-head);font-weight:600;font-size:1rem;transition:color .2s;}
+details.faq summary:hover{color:var(--amber);}
+details.faq summary::-webkit-details-marker{display:none;}
+details.faq summary::after{content:'';flex-shrink:0;width:14px;height:14px;background:linear-gradient(var(--amber),var(--amber)) center/100% 2px no-repeat, linear-gradient(var(--amber),var(--amber)) center/2px 100% no-repeat;border-radius:2px;transition:transform .3s cubic-bezier(.2,.7,.3,1);}
+details.faq[open] summary::after{transform:rotate(135deg);}
+.faq-body{padding:0 0 22px;font-size:.95rem;color:var(--muted);line-height:1.7;max-width:65ch;}
+
+/* ============ FINAL CTA ============ */
+.final{position:relative;overflow:hidden;padding:114px 0 124px;text-align:center;}
+.final::before{content:'';position:absolute;inset:0;background:radial-gradient(70% 90% at 50% 118%, rgba(255,122,47,.35) 0%, rgba(255,176,46,.10) 40%, transparent 72%);pointer-events:none;}
+.final::after{content:'';position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:min(900px,100%);height:1px;background:linear-gradient(90deg,transparent,rgba(255,176,46,.55),transparent);}
+.final-inner{position:relative;z-index:2;}
+.final h2{font-size:clamp(2.05rem,4.6vw,3.3rem);font-weight:800;letter-spacing:-.03em;}
+.final h2 .grad{background:linear-gradient(100deg,var(--amber),#ff9a3d,#ffd480);-webkit-background-clip:text;background-clip:text;color:transparent;}
+.final p{color:var(--muted);font-size:1.075rem;margin-top:18px;max-width:52ch;margin-inline:auto;}
+.final .btn{margin-top:36px;}
+
+/* ============ FOOTER ============ */
+footer{border-top:1px solid var(--line);padding:42px 0;background:rgba(0,0,0,.35);}
+.footer-inner{display:flex;flex-wrap:wrap;gap:18px 32px;align-items:center;justify-content:space-between;}
+.footer-brand{display:flex;align-items:center;gap:10px;font-family:var(--font-head);font-weight:700;font-size:.95rem;}
+.footer-brand .brand-mark{width:28px;height:28px;border-radius:9px;}
+.footer-brand .brand-mark svg{width:15px;height:15px;}
+.footer-links{display:flex;flex-wrap:wrap;gap:8px 22px;font-size:.86rem;color:var(--muted);}
+.footer-links a{transition:color .2s;}
+.footer-links a:hover{color:var(--amber);}
+.footer-copy{font-size:.84rem;color:rgba(152,161,184,.75);}
+@media (max-width:720px){ .footer-inner{flex-direction:column;text-align:center;} }
+
+/* ============ REVEAL ============ */
+.reveal{opacity:0;transform:translateY(24px);transition:opacity .8s cubic-bezier(.2,.7,.3,1), transform .8s cubic-bezier(.2,.7,.3,1);transition-delay:var(--d,0ms);}
+.reveal.in{opacity:1;transform:none;}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.001ms !important;animation-iteration-count:1 !important;transition-duration:.001ms !important;scroll-behavior:auto !important;}
+  .reveal{opacity:1;transform:none;}
+}
+</style>
+</head>
+<body id="top">
+
+<!-- ================= HEADER ================= -->
+<header id="header">
+  <div class="wrap nav">
+    <a class="brand" href="#top" aria-label="StrictAlarm home">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#1a1004" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="13" r="7.5"/><path d="M12 9.5V13l2.2 1.6"/><path d="M5.5 4.2 3.4 6M18.5 4.2 20.6 6"/>
+        </svg>
+      </span>
+      StrictAlarm
+    </a>
+    <nav class="nav-links" aria-label="Main navigation">
+      <a href="#problem">Why</a>
+      <a href="#how">How it works</a>
+      <a href="#missions">9+ Missions</a>
+      <a href="#screenshots">Screenshots</a>
+      <a href="#wakeupcheck">Wake Up Check</a>
+      <a href="#pricing">Pricing</a>
+      <a href="#faq">FAQ</a>
+    </nav>
+    <a class="btn btn-primary nav-cta" href="#download">Get the app</a>
+  </div>
+</header>
+
+<!-- ================= HERO ================= -->
+<section class="hero">
+  <div class="wrap hero-grid">
+    <div class="hero-copy">
+      <span class="eyebrow">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm0 4a1 1 0 0 1 1 1v4.6l3 1.8a1 1 0 1 1-1 1.7l-3.5-2.1A1 1 0 0 1 11 12V7a1 1 0 0 1 1-1Z"/></svg>
+        9+ Wake-Up Missions · No Snooze
+      </span>
+
+      <h1 class="hero-title">
+        Wake up.<br>No snooze.<br><span class="grad">No excuses.</span>
+      </h1>
+
+      <p class="hero-sub">
+        StrictAlarm is the alarm that makes sure you're actually awake. Solve a mission
+        — from Typing, Math, and Memory to Step, Shake, Face Movement, Pet Scan, or QR Scan —
+        prove you're up, and start your day on time.
+      </p>
+
+      <div class="hero-actions">
+        <a class="btn btn-primary btn-lg" href="#download">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3.6 20.4 14.3 12 3.6 3.6c-.4.3-.6.8-.6 1.4v14c0 .6.2 1.1.6 1.4Zm11.8-7.7 2.6-1.5 2.6 1.5c.6.4.6 1.2 0 1.6L18 16l-2.6-1.5-.1-.9.1-.9Zm-.8-.7L5.9 5.3l10.6 6.1-1.9.6Zm0 4.3 1.9.6-10.6 6.1 8.7-6.7Z"/></svg>
+          Get it on Google Play
+        </a>
+        <a class="btn btn-ghost btn-lg" href="#how">See how it works</a>
+      </div>
+
+      <div class="trust">
+        <span class="trust-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>One-time purchase</span>
+        <span class="dot" aria-hidden="true"></span>
+        <span class="trust-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>No subscription</span>
+        <span class="dot" aria-hidden="true"></span>
+        <span class="trust-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span data-price="hero">Rs 300</span> lifetime</span>
+      </div>
+    </div>
+
+    <!-- Phone mockup: Uploaded StrictAlarm Alarm Screen -->
+    <div class="phone-wrap reveal" style="--d:160ms">
+      <div class="phone-glow" aria-hidden="true"></div>
+      <div class="phone-ring" aria-hidden="true"></div>
+      <div class="phone-ring r2" aria-hidden="true"></div>
+
+      <div class="float-badge" aria-hidden="true"><span class="dot-pulse"></span> Alarm ringing</div>
+      <div class="float-badge b2" aria-hidden="true">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--amber)" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+        Wake Up Check on
+      </div>
+
+      <div class="phone" role="img" aria-label="StrictAlarm ringing screen showing 08:06 PM, Friday November 20, Typing mission, and yellow Start Mission button">
+        <div class="notch" aria-hidden="true"></div>
+        <div class="phone-screen">
+          <div class="alarm-content">
+            <div class="alarm-pill">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="7.5"/><path d="M12 9.5V13l2 1.4"/><path d="M5.5 4.2 3.4 6M18.5 4.2 20.6 6"/></svg>
+              ALARM
+            </div>
+            <div class="alarm-time-wrap"><span class="alarm-time-digits">08:06</span><span class="alarm-time-ampm">PM</span></div>
+            <div class="alarm-date">Friday, November 20</div>
+            <div class="alarm-spacer" aria-hidden="true"></div>
+            <div class="alarm-mission-card">
+              <div class="alarm-mission-ico" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="12" rx="3"/><path d="M7 10h.01M11 10h.01M15 10h.01M17 10h.01M7 14h10"/></svg>
+              </div>
+              <div class="alarm-mission-text">
+                <span class="alarm-mission-label">YOUR MISSION</span>
+                <span class="alarm-mission-name">Typing</span>
+              </div>
+            </div>
+            <p class="alarm-caption">The alarm keeps ringing until the mission is completed</p>
+            <div class="alarm-start-btn">
+              Start Mission
+              <span class="arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= PROBLEM ================= -->
+<section class="problem section-pad" id="problem">
+  <div class="wrap problem-inner">
+    <div class="reveal">
+      <span class="eyebrow">The problem</span>
+      <h2 class="section-title">You set the alarm.<br>You hit snooze.<br>Then you hit it again.</h2>
+      <p class="section-sub">Ordinary alarms are easy to ignore. Ten "just five more minutes" later, you're late, rushed, and annoyed at yourself.</p>
+    </div>
+
+    <div class="reveal" style="--d:140ms">
+      <div class="problem-lines">
+        <div class="problem-line">
+          <span class="x" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></span>
+          <span><strong>Easy to dismiss.</strong> One swipe and the alarm is gone — and so are you.</span>
+        </div>
+        <div class="problem-line">
+          <span class="x" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></span>
+          <span><strong>Snooze is a trap.</strong> Nine minutes never feels like nine minutes.</span>
+        </div>
+        <div class="problem-line">
+          <span class="x" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></span>
+          <span><strong>No proof you're up.</strong> Turning off an alarm isn't the same as waking up.</span>
+        </div>
+      </div>
+      <blockquote class="pull-quote" style="margin-top:34px;">
+        StrictAlarm fixes that. You can't go back to sleep, because <span class="hl">the alarm won't let you.</span>
+      </blockquote>
+    </div>
+  </div>
+</section>
+
+<!-- ================= HOW IT WORKS ================= -->
+<section class="section-pad" id="how">
+  <div class="wrap">
+    <div class="center reveal">
+      <span class="eyebrow">How it works</span>
+      <h2 class="section-title">Four steps to a real wake-up</h2>
+      <p class="section-sub">No tricks. No shortcuts. Just a morning routine that actually works.</p>
+    </div>
+
+    <div class="steps">
+      <article class="step reveal" style="--d:0ms">
+        <div class="step-top">
+          <div class="step-num">01</div>
+          <div class="step-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="7.5"/><path d="M12 9.5V13l2 1.4M5.5 4.2 3.4 6M18.5 4.2 20.6 6"/></svg></div>
+        </div>
+        <h3>Set your alarm</h3>
+        <p>Pick your wake-up time and the days you need it.</p>
+      </article>
+
+      <article class="step reveal" style="--d:90ms">
+        <div class="step-top">
+          <div class="step-num">02</div>
+          <div class="step-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M7 9h4M7 13h10M7 17h6"/></svg></div>
+        </div>
+        <h3>Choose your mission</h3>
+        <p>Pick from 9+ challenges across brain, focus, and movement.</p>
+      </article>
+
+      <article class="step reveal" style="--d:180ms">
+        <div class="step-top">
+          <div class="step-num">03</div>
+          <div class="step-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="9"/></svg></div>
+        </div>
+        <h3>Complete it to turn the alarm off</h3>
+        <p>The alarm keeps ringing until you finish.</p>
+      </article>
+
+      <article class="step reveal" style="--d:270ms">
+        <div class="step-top">
+          <div class="step-num">04</div>
+          <div class="step-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 6.5v5.2c0 4.6 3.3 8.6 8 9.8 4.7-1.2 8-5.2 8-9.8V6.5L12 3Z"/><path d="M9 12l2 2 4-4"/></svg></div>
+        </div>
+        <h3>Stay awake with Wake Up Check</h3>
+        <p>A few minutes later, StrictAlarm checks that you haven't drifted back to sleep.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ================= ALL 9 MISSIONS ================= -->
+<section class="missions section-pad" id="missions">
+  <div class="wrap">
+    <div class="center reveal">
+      <span class="eyebrow">Alarm Missions · 9+ Built-in</span>
+      <h2 class="section-title">Missions that wake you up for real</h2>
+      <p class="section-sub">Every mission matches what's inside StrictAlarm — grouped into Essentials, Focus, and Movement.</p>
+
+      <div class="mission-toolbar" role="tablist" aria-label="Filter missions">
+        <button class="filter-btn active" data-filter="all" role="tab" aria-selected="true">All Missions <span class="filter-count">9</span></button>
+        <button class="filter-btn" data-filter="essential" role="tab" aria-selected="false">Essentials <span class="filter-count">3</span></button>
+        <button class="filter-btn" data-filter="focus" role="tab" aria-selected="false">Focus <span class="filter-count">3</span></button>
+        <button class="filter-btn" data-filter="movement" role="tab" aria-selected="false">Movement <span class="filter-count">3</span></button>
+        <button class="filter-btn" data-filter="premium" role="tab" aria-selected="false">Premium Crown <span class="filter-count">6</span></button>
+      </div>
+    </div>
+
+    <div class="mission-grid" id="missionGrid">
+      <!-- 1. MATH -->
+      <article class="mission-card reveal" data-cat="essential" data-premium="false" style="--accent:var(--c-math);--d:0ms">
+        <div class="mission-top">
+          <div class="mission-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 8h2M8 12h2M14 8h2M14 12h2M8 16h8"/></svg></div>
+          <div class="mission-badges"><span class="badge-cat">Core</span></div>
+        </div>
+        <h3>Math</h3>
+        <p>Solve quick arithmetic problems to wake up your logic and counting brain. No snooze until every equation is solved correctly.</p>
+        <div class="mission-foot"><span class="dot"></span> Mental warm-up</div>
+      </article>
+
+      <!-- 2. OBJECT SCAN -->
+      <article class="mission-card reveal" data-cat="essential" data-premium="false" style="--accent:var(--c-object);--d:60ms">
+        <div class="mission-top">
+          <div class="mission-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8a2 2 0 0 1 2-2h1.5l1.2-2h6.6l1.2 2H18a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8Z"/><circle cx="12" cy="12.5" r="3.2"/></svg></div>
+          <div class="mission-badges"><span class="badge-cat">Core</span></div>
+        </div>
+        <h3>Object Scan</h3>
+        <p>Point your camera at a real-world object — or take a photo of your pet — to prove you're out of bed and looking around.</p>
+        <div class="mission-foot"><span class="dot"></span> Camera proof</div>
+      </article>
+
+      <!-- 3. STEP -->
+      <article class="mission-card reveal" data-cat="essential" data-premium="true" style="--accent:var(--c-step);--d:120ms">
+        <div class="mission-top">
+          <div class="mission-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M8 5c1.7 0 3 1.5 3 3.5S9.7 12 8 12v6c0 .8.7 1.5 1.5 1.5S11 18.8 11 18"/><path d="M16 9c1.4 0 2.5 1.2 2.5 2.8S17.4 15 16 15v3.5c0 .8-.7 1.5-1.5 1.5"/></svg>
+            <span class="mission-crown" title="Premium mission" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 7l4.5 4L12 5l4.5 6L21 7l-1.8 11H4.8L3 7Z"/></svg></span>
+          </div>
+          <div class="mission-badges"><span class="badge-premium">Premium</span></div>
+        </div>
+        <h3>Step</h3>
+        <p>Set a step goal and walk it off. The alarm counts down your remaining steps and stops when you reach zero. Walking to the kitchen is usually enough.</p>
+        <div class="mission-foot"><span class="dot"></span> Step counter</div>
+      </article>
+
+      <!-- 4. TYPING -->
+      <article class="mission-card reveal" data-cat="focus" data-premium="true" style="--accent:var(--c-typing);--d:0ms">
+        <div class="mission-top">
+          <div class="mission-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="12" rx="3"/><path d="M7 10h.01M11 10h.01M15 10h.01M17 10h.01M7 14h10"/></svg>
+            <span class="mission-crown" title="Premium mission" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 7l4.5 4L12 5l4.5 6L21 7l-1.8 11H4.8L3 7Z"/></svg></span>
+          </div>
+          <div class="mission-badges"><span class="badge-cat">Focus</span><span class="badge-premium">Premium</span></div>
+        </div>
+        <h3>Typing</h3>
+        <p>Type out a shown phrase with accuracy. Wakes up your fingers and forces your eyes and brain to coordinate before the alarm turns off.</p>
+        <div class="mission-foot"><span class="dot"></span> Precision focus</div>
+      </article>
+
+      <!-- 5. MEMORY -->
+      <article class="mission-card reveal" data-cat="focus" data-premium="false" style="--accent:var(--c-memory);--d:60ms">
+        <div class="mission-top">
+          <div class="mission-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="6.5" height="6.5" rx="1.8"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.8"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.8"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.8"/></svg></div>
+          <div class="mission-badges"><span class="badge-cat">Focus</span></div>
+        </div>
+        <h3>Memory</h3>
+        <p>Look carefully, remember the pattern, then tap the right cards. It wakes your brain before you've even left the bed. Choose rounds and difficulty.</p>
+        <div class="mission-foot"><span class="dot"></span> Pattern recall</div>
+      </article>
+
+      <!-- 6. TRIVIA QUIZ -->
+      <article class="mission-card reveal" data-cat="focus" data-premium="true" style="--accent:var(--c-trivia);--d:120ms">
+        <div class="mission-top">
+          <div class="mission-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M5 6a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-5l-4 3v-3H7a2 2 0 0 1-2-2V6Z"/><path d="M10.5 8.5a1.5 1.5 0 1 1 2.2 1.3c-.5.3-.7.7-.7 1.2M12 13.5h.01"/></svg>
+            <span class="mission-crown" title="Premium mission" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 7l4.5 4L12 5l4.5 6L21 7l-1.8 11H4.8L3 7Z"/></svg></span>
+          </div>
+          <div class="mission-badges"><span class="badge-cat">Focus</span><span class="badge-premium">Premium</span></div>
+        </div>
+        <h3>Trivia Quiz</h3>
+        <p>Answer quick general knowledge questions to silence the alarm. Keeps your mind engaged so you don't slip back into sleep.</p>
+        <div class="mission-foot"><span class="dot"></span> Brain engagement</div>
+      </article>
+
+      <!-- 7. SHAKE -->
+      <article class="mission-card reveal" data-cat="movement" data-premium="true" style="--accent:var(--c-shake);--d:0ms">
+        <div class="mission-top">
+          <div class="mission-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="4" width="10" height="16" rx="2.5"/><path d="M4 8.5c-.8 1.2-.8 5.8 0 7M20 8.5c.8 1.2.8 5.8 0 7"/></svg>
+            <span class="mission-crown" title="Premium mission" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 7l4.5 4L12 5l4.5 6L21 7l-1.8 11H4.8L3 7Z"/></svg></span>
+          </div>
+          <div class="mission-badges"><span class="badge-cat">Movement</span><span class="badge-premium">Premium</span></div>
+        </div>
+        <h3>Shake</h3>
+        <p>Shake your phone vigorously until the 100-shake counter completes. Simple, physical, and impossible to do while half-asleep.</p>
+        <div class="mission-foot"><span class="dot"></span> Physical jolt</div>
+      </article>
+
+      <!-- 8. FACE MOVEMENT -->
+      <article class="mission-card reveal" data-cat="movement" data-premium="true" style="--accent:var(--c-face);--d:60ms">
+        <div class="mission-top">
+          <div class="mission-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><circle cx="9.5" cy="10" r="1"/><circle cx="14.5" cy="10" r="1"/><path d="M9 14.5c1.5 1.3 4.5 1.3 6 0"/></svg>
+            <span class="mission-crown" title="Premium mission" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 7l4.5 4L12 5l4.5 6L21 7l-1.8 11H4.8L3 7Z"/></svg></span>
+          </div>
+          <div class="mission-badges"><span class="badge-cat">Movement</span><span class="badge-premium">Premium</span></div>
+        </div>
+        <h3>Face Movement</h3>
+        <p>Follow on-screen facial prompts — like "Turn Left" — in front of the camera. Makes you actively move and wake up your face.</p>
+        <div class="mission-foot"><span class="dot"></span> Front camera check</div>
+      </article>
+
+      <!-- 9. QR/BARCODE SCAN -->
+      <article class="mission-card reveal" data-cat="movement" data-premium="true" style="--accent:var(--c-qr);--d:120ms">
+        <div class="mission-top">
+          <div class="mission-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><path d="M14 14h2v2h-2zM18 14h2v2h-2zM14 18h2v2h-2zM18 18h2v2h-2z"/></svg>
+            <span class="mission-crown" title="Premium mission" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 7l4.5 4L12 5l4.5 6L21 7l-1.8 11H4.8L3 7Z"/></svg></span>
+          </div>
+          <div class="mission-badges"><span class="badge-cat">Movement</span><span class="badge-premium">Premium</span></div>
+        </div>
+        <h3>QR/Barcode Scan</h3>
+        <p>Place a QR code or barcode in another room (like the bathroom). The alarm only stops when you physically get up and scan it.</p>
+        <div class="mission-foot"><span class="dot"></span> Out-of-bed proof</div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ================= APP SCREENSHOTS SECTION (screenshot_1.jpg → screenshot_8.jpg) ================= -->
+<section class="screenshots-section section-pad" id="screenshots">
+  <div class="wrap shots-wrap">
+    <div class="center reveal">
+      <span class="eyebrow">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="3"/><path d="M9 18h6"/></svg>
+        App Screenshots · 8 Views
+      </span>
+      <h2 class="section-title">Inside StrictAlarm</h2>
+      <p class="section-sub">
+        All 8 official StrictAlarm screens in sequence — from heavy-sleeper wake-up missions
+        and extra loud sounds to pet scan, 100 shakes, Wake Up Check, face movement, and reviews.
+      </p>
+
+      <div class="shots-toolbar">
+        <div class="view-toggle" role="tablist" aria-label="Screenshot view mode">
+          <button class="view-btn active" id="btnCarouselView" role="tab" aria-selected="true">Carousel</button>
+          <button class="view-btn" id="btnGridView" role="tab" aria-selected="false">All 8 Sequence</button>
+        </div>
+        <span class="shots-count-pill" id="shotsCountPill">01 / 08 · No more Snoozing!</span>
+      </div>
+    </div>
+
+    <!-- CAROUSEL VIEW -->
+    <div class="shots-carousel-wrap" id="carouselWrap">
+      <div class="shots-stage reveal" style="--d:100ms">
+        <div class="shots-carousel" id="shotsCarousel">
+
+          <button class="shot-arrow prev" id="shotPrev" aria-label="Previous screenshot">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+          </button>
+          <button class="shot-arrow next" id="shotNext" aria-label="Next screenshot">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
+          </button>
+
+          <!-- 01: screenshot_1.jpg -->
+          <div class="shot-card" data-index="0" data-pos="active"
+               data-title="01 · No more Snoozing!"
+               data-desc="StrictAlarm wakes heavy sleepers with the yellow Start Mission alarm screen — no snooze button, only proof you're awake.">
+            <div class="shot-frame">
+              <img class="shot-img" src="screenshot_1.jpg" alt="StrictAlarm — No more Snoozing! Alarm screen for heavy sleepers" loading="lazy" />
+            </div>
+          </div>
+
+          <!-- 02: screenshot_2.jpg -->
+          <div class="shot-card" data-index="1" data-pos="next"
+               data-title="02 · Solve tasks to stop the Alarm"
+               data-desc="Choose from 9+ colorful missions: Math, Quiz, Object Scan, QR/Barcode, Face Move, Shake, Typing, Memory, and Step.">
+            <div class="shot-frame">
+              <img class="shot-img" src="screenshot_2.jpg" alt="StrictAlarm — Solve tasks to stop the Alarm" loading="lazy" />
+            </div>
+          </div>
+
+          <!-- 03: screenshot_3.jpg -->
+          <div class="shot-card" data-index="2" data-pos="hidden"
+               data-title="03 · Extra Loud Sounds"
+               data-desc="Choose loud or calm ringtones, enable extra volume, and preview built-in tracks that cut through deep sleep.">
+            <div class="shot-frame">
+              <img class="shot-img" src="screenshot_3.jpg" alt="StrictAlarm — Extra Loud Sounds and ringtones" loading="lazy" />
+            </div>
+          </div>
+
+          <!-- 04: screenshot_4.jpg -->
+          <div class="shot-card" data-index="3" data-pos="hidden"
+               data-title="04 · ... or take a photo of your pet"
+               data-desc="Object Scan lets you point the camera at your pet or any everyday object to prove you're up and moving.">
+            <div class="shot-frame">
+              <img class="shot-img" src="screenshot_4.jpg" alt="StrictAlarm — take a photo of your pet mission" loading="lazy" />
+            </div>
+          </div>
+
+          <!-- 05: screenshot_5.jpg -->
+          <div class="shot-card" data-index="4" data-pos="prev"
+               data-title="05 · Shake the phone to wake up..."
+               data-desc="The Shake mission counts down from 100 shakes left while the alarm keeps ringing. Impossible to fake while sleepy.">
+            <div class="shot-frame">
+              <img class="shot-img" src="screenshot_5.jpg" alt="StrictAlarm — Shake the phone to wake up, 100 shakes left" loading="lazy" />
+            </div>
+          </div>
+
+          <!-- 06: screenshot_6.jpg -->
+          <div class="shot-card" data-index="5" data-pos="hidden"
+               data-title="06 · Confirm you're awake"
+               data-desc="After turning off the alarm, a Wake Up Check countdown asks you to confirm 'I'm up' — or the alarm rings again.">
+            <div class="shot-frame">
+              <img class="shot-img" src="screenshot_6.jpg" alt="StrictAlarm — Confirm you're awake Wake Up Check" loading="lazy" />
+            </div>
+          </div>
+
+          <!-- 07: screenshot_7.jpg -->
+          <div class="shot-card" data-index="6" data-pos="hidden"
+               data-title="07 · Face Movement to Stop Alarm"
+               data-desc="Follow simple prompts like 'Turn Left' in front of the front camera. Get moving and the alarm stops automatically.">
+            <div class="shot-frame">
+              <img class="shot-img" src="screenshot_7.jpg" alt="StrictAlarm — Face Movement to Stop Alarm" loading="lazy" />
+            </div>
+          </div>
+
+          <!-- 08: screenshot_8.jpg -->
+          <div class="shot-card" data-index="7" data-pos="hidden"
+               data-title="08 · Loved by Heavy sleepers worldwide"
+               data-desc="Rated 5 stars by heavy sleepers: 'Finally I wake up on time every morning without hitting snooze. StrictAlarm is a lifesaver!'">
+            <div class="shot-frame">
+              <img class="shot-img" src="screenshot_8.jpg" alt="StrictAlarm — Loved by Heavy sleepers worldwide reviews" loading="lazy" />
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Active screenshot caption -->
+        <div class="shot-meta" id="shotMeta">
+          <span class="shot-meta-tag" id="shotTag">01 / 08 · Promo Screen</span>
+          <h3 id="shotTitle">01 · No more Snoozing!</h3>
+          <p id="shotDesc">StrictAlarm wakes heavy sleepers with the yellow Start Mission alarm screen — no snooze button, only proof you're awake.</p>
+        </div>
+
+        <!-- 8 Thumbnail Pills -->
+        <div class="shot-thumbs" id="shotThumbs" role="tablist" aria-label="Screenshot sequence navigation">
+          <button class="shot-thumb active" data-shot="0"><span class="num">01</span> No Snoozing</button>
+          <button class="shot-thumb" data-shot="1"><span class="num">02</span> 9 Tasks</button>
+          <button class="shot-thumb" data-shot="2"><span class="num">03</span> Loud Sounds</button>
+          <button class="shot-thumb" data-shot="3"><span class="num">04</span> Pet Photo</button>
+          <button class="shot-thumb" data-shot="4"><span class="num">05</span> Shake 100</button>
+          <button class="shot-thumb" data-shot="5"><span class="num">06</span> Confirm Awake</button>
+          <button class="shot-thumb" data-shot="6"><span class="num">07</span> Face Move</button>
+          <button class="shot-thumb" data-shot="7"><span class="num">08</span> Reviews</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ALL 8 SEQUENCE GRID VIEW -->
+    <div class="shots-grid-view" id="shotsGridView"></div>
+  </div>
+</section>
+
+<!-- ================= LIGHTBOX MODAL ================= -->
+<div class="lightbox" id="shotLightbox" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Screenshot preview">
+  <div class="lightbox-inner">
+    <button class="lightbox-close" id="lightboxClose" aria-label="Close preview">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+    </button>
+    <div class="lightbox-phone" id="lightboxContent"></div>
+    <div class="lightbox-caption">
+      <h4 id="lightboxTitle"></h4>
+      <p id="lightboxDesc"></p>
+    </div>
+  </div>
+</div>
+
+<!-- ================= REDESIGNED WAKE UP CHECK SECTION ================= -->
+<section class="wakeup-section section-pad" id="wakeupcheck">
+  <div class="wrap wakeup-grid">
+    <div class="wakeup-copy reveal">
+      <span class="eyebrow">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4 6.5v5.2c0 4.6 3.3 8.6 8 9.8 4.7-1.2 8-5.2 8-9.8V6.5L12 3Z"/><path d="M9 12l2 2 4-4"/></svg>
+        Wake Up Check
+      </span>
+      <h2 class="section-title">Turning off the alarm<br>doesn't mean you're up.</h2>
+      <p class="section-sub">
+        Wake Up Check follows up after 5, 10, or 15 minutes, and you have 1 or 2 minutes
+        to confirm you're awake. If you don't, the alarm rings again.
+      </p>
+
+      <div class="wakeup-banner-note">
+        <span class="shield" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+        </span>
+        You get one real wake-up, with no falling back asleep.
+      </div>
+
+      <div class="wakeup-controls">
+        <div class="control-group">
+          <div class="control-label">
+            <span>Follow-up Check Delay</span>
+            <span class="val" id="delayVal">10 minutes</span>
+          </div>
+          <div class="pill-row" role="group" aria-label="Follow-up check delay">
+            <button class="preset-pill" data-delay="5">5 min</button>
+            <button class="preset-pill active" data-delay="10">10 min</button>
+            <button class="preset-pill" data-delay="15">15 min</button>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <div class="control-label">
+            <span>Confirm Window</span>
+            <span class="val" id="windowVal">1 minute</span>
+          </div>
+          <div class="pill-row" role="group" aria-label="Confirm window">
+            <button class="preset-pill active" data-window="1">1 min</button>
+            <button class="preset-pill" data-window="2">2 min</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="wakeup-stage reveal" style="--d:140ms">
+      <div class="stage-topbar">
+        <span class="stage-status"><span class="pulse-dot" aria-hidden="true"></span> Active Guard</span>
+        <span class="stage-tag" id="stageScheduleTag">+10 min follow-up · 1 min confirm</span>
+      </div>
+
+      <div class="stage-main">
+        <div class="dial-box">
+          <svg class="dial-svg" viewBox="0 0 160 160" aria-hidden="true">
+            <defs>
+              <linearGradient id="amberGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#ffd400"/><stop offset="100%" stop-color="#ff7a2f"/>
+              </linearGradient>
+            </defs>
+            <circle class="dial-track" cx="80" cy="80" r="65"/>
+            <circle class="dial-progress" id="dialProgress" cx="80" cy="80" r="65"/>
+          </svg>
+          <div class="dial-center">
+            <div class="dial-big" id="dialBig">10:00</div>
+            <div class="dial-sub" id="dialSub">Until Check</div>
+          </div>
+          <p class="dial-caption">Follow-up fires after your mission</p>
+        </div>
+
+        <div class="stage-steps">
+          <div class="stage-step">
+            <span class="step-badge" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>
+            <div class="stage-step-text">
+              <strong>1. Mission complete</strong>
+              <span>The ringing stops only after you finish your chosen mission.</span>
+            </div>
+          </div>
+
+          <div class="stage-step highlight" id="stepCheck">
+            <span class="step-badge" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>
+            <div class="stage-step-text">
+              <strong id="stepCheckTitle">2. Wake Up Check (+10 min)</strong>
+              <span id="stepCheckDesc">Confirm you're awake within 1 minute — otherwise the alarm returns.</span>
+            </div>
+          </div>
+
+          <div class="stage-step">
+            <span class="step-badge" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg></span>
+            <div class="stage-step-text">
+              <strong>3. No response? Alarm re-rings</strong>
+              <span>Drift back to sleep and StrictAlarm sounds again until you're truly up.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= FEATURES ================= -->
+<section class="features section-pad">
+  <div class="wrap">
+    <div class="center reveal">
+      <span class="eyebrow">Built for the serious</span>
+      <h2 class="section-title">Built for people who are<br>serious about mornings</h2>
+    </div>
+
+    <div class="feature-grid">
+      <div class="feature reveal" style="--d:0ms">
+        <span class="feature-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 6.5v5.2c0 4.6 3.3 8.6 8 9.8 4.7-1.2 8-5.2 8-9.8V6.5L12 3Z"/><path d="M9 12l2 2 4-4"/></svg></span>
+        <div>
+          <h3>Strict by design</h3>
+          <p>No lazy snooze button to tap. The only way out is through the mission.</p>
+        </div>
+      </div>
+      <div class="feature reveal" style="--d:90ms">
+        <span class="feature-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>
+        <div>
+          <h3>Reliable</h3>
+          <p>Rings on time and works over your lock screen — even when your phone is asleep.</p>
+        </div>
+      </div>
+      <div class="feature reveal" style="--d:180ms">
+        <span class="feature-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M8 15h8"/></svg></span>
+        <div>
+          <h3>Clean and simple</h3>
+          <p>A modern interface that's easy to use half-asleep. Big buttons, zero clutter.</p>
+        </div>
+      </div>
+      <div class="feature reveal" style="--d:270ms">
+        <span class="feature-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/></svg></span>
+        <div>
+          <h3>Fully yours</h3>
+          <p>Customize days, missions, and wake-up checks for each alarm. Your mornings, your rules.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= PRICING (AUTO COUNTRY CURRENCY) ================= -->
+<section class="section-pad" id="pricing">
+  <div class="wrap">
+    <div class="center reveal">
+      <span class="eyebrow">Pricing</span>
+      <h2 class="section-title">One payment.<br>Yours forever.</h2>
+      <p class="section-sub"><span data-price="sub">Rs 300</span>, lifetime access to StrictAlarm Premium.</p>
+    </div>
+
+    <div class="pricing-card reveal" style="--d:120ms">
+      <div class="price-top">
+        <span class="price-badge">Lifetime access</span>
+        <div class="price" data-price="main">Rs 300</div>
+        <p class="price-note">Pay once. Wake up better every morning.</p>
+
+        <!-- Currency indicator + manual switcher -->
+        <div class="currency-bar" role="group" aria-label="Currency selector">
+          <button type="button" class="active" data-currency="AUTO">Auto</button>
+          <button type="button" data-currency="PK">PK Rs</button>
+          <button type="button" data-currency="IN">IN ₹</button>
+          <button type="button" data-currency="US">US $</button>
+        </div>
+        <span class="currency-detected" id="currencyDetected">Detecting your region…</span>
+      </div>
+
+      <ul class="price-list">
+        <li><span class="tick" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>Unlock all 9+ premium alarm missions</li>
+        <li><span class="tick" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>Step, Typing, Trivia, Shake, Face Movement & QR Scan</li>
+        <li><span class="tick" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>Wake Up Check</li>
+        <li><span class="tick" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>Remove all ads</li>
+      </ul>
+
+      <a class="btn btn-primary btn-lg" href="#download">Get StrictAlarm Premium</a>
+      <p class="price-foot">No subscriptions. No monthly fees. No surprises.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ================= WHO IS IT FOR ================= -->
+<section class="section-pad">
+  <div class="wrap">
+    <div class="center reveal">
+      <span class="eyebrow">Who is it for?</span>
+      <h2 class="section-title">Made for the people<br>who can't afford to sleep in</h2>
+    </div>
+
+    <div class="audience-grid">
+      <div class="audience reveal" style="--d:0ms">
+        <div class="audience-top"><div class="num">01</div><div class="audience-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg></div></div>
+        <p><strong>Heavy sleepers</strong> who ignore every alarm</p>
+      </div>
+      <div class="audience reveal" style="--d:80ms">
+        <div class="audience-top"><div class="num">02</div><div class="audience-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5-10-5Z"/><path d="M6 12v5c3 2 9 2 12 0v-5"/></svg></div></div>
+        <p><strong>Students</strong> who keep missing morning classes</p>
+      </div>
+      <div class="audience reveal" style="--d:160ms">
+        <div class="audience-top"><div class="num">03</div><div class="audience-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg></div></div>
+        <p><strong>Professionals</strong> who can't afford to be late</p>
+      </div>
+      <div class="audience reveal" style="--d:240ms">
+        <div class="audience-top"><div class="num">04</div><div class="audience-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg></div></div>
+        <p><strong>Anyone</strong> building a better morning routine</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= FAQ ================= -->
+<section class="section-pad" id="faq">
+  <div class="wrap">
+    <div class="center reveal">
+      <span class="eyebrow">FAQ</span>
+      <h2 class="section-title">Questions, answered</h2>
+    </div>
+
+    <div class="faq-list">
+      <details class="faq reveal" style="--d:0ms">
+        <summary>Can I snooze StrictAlarm?</summary>
+        <div class="faq-body">No. That's the whole point. You turn it off by completing your mission.</div>
+      </details>
+      <details class="faq reveal" style="--d:70ms">
+        <summary>Do I have to pay every month?</summary>
+        <div class="faq-body">No. It's a one-time purchase of <span data-price="faq">Rs 300</span> for lifetime access.</div>
+      </details>
+      <details class="faq reveal" style="--d:140ms">
+        <summary>What is Wake Up Check?</summary>
+        <div class="faq-body">A follow-up check after you dismiss the alarm. If you don't confirm you're awake in time, the alarm rings again.</div>
+      </details>
+      <details class="faq reveal" style="--d:210ms">
+        <summary>Which missions are available?</summary>
+        <div class="faq-body">StrictAlarm includes 9 built-in missions: Math, Object Scan (including pet photos), Step, Typing, Memory, Trivia Quiz, Shake, Face Movement, and QR/Barcode Scan — with more on the way.</div>
+      </details>
+      <details class="faq reveal" style="--d:280ms">
+        <summary>Do I need special permissions?</summary>
+        <div class="faq-body">StrictAlarm asks for a couple of permissions, like displaying over other apps, camera access for scan/face missions, and background battery access, so your alarm rings reliably even when your phone is locked.</div>
+      </details>
+      <details class="faq reveal" style="--d:350ms">
+        <summary>Which devices does it support?</summary>
+        <div class="faq-body">StrictAlarm is available for Android on Google Play.</div>
+      </details>
+    </div>
+  </div>
+</section>
+
+<!-- ================= FINAL CTA ================= -->
+<section class="final" id="download">
+  <div class="wrap final-inner">
+    <h2 class="reveal">Tomorrow morning<br><span class="grad">can be different.</span></h2>
+    <p class="reveal" style="--d:100ms">Stop negotiating with your alarm. Download StrictAlarm and wake up the first time.</p>
+    <div class="reveal" style="--d:180ms">
+      <a class="btn btn-primary btn-lg" href="#">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3.6 20.4 14.3 12 3.6 3.6c-.4.3-.6.8-.6 1.4v14c0 .6.2 1.1.6 1.4Zm11.8-7.7 2.6-1.5 2.6 1.5c.6.4.6 1.2 0 1.6L18 16l-2.6-1.5-.1-.9.1-.9Zm-.8-.7L5.9 5.3l10.6 6.1-1.9.6Zm0 4.3 1.9.6-10.6 6.1 8.7-6.7Z"/></svg>
+        Download on Google Play
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ================= FOOTER ================= -->
+<footer>
+  <div class="wrap footer-inner">
+    <a class="footer-brand" href="#top">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#1a1004" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="7.5"/><path d="M12 9.5V13l2.2 1.6"/><path d="M5.5 4.2 3.4 6M18.5 4.2 20.6 6"/></svg>
+      </span>
+      StrictAlarm
+    </a>
+    <nav class="footer-links" aria-label="Footer navigation">
+      <a href="#">Privacy Policy</a>
+      <a href="#">Terms</a>
+      <a href="mailto:your@email.com">Contact</a>
+    </nav>
+    <p class="footer-copy">© 2026 StrictAlarm · Built by Muhammad Bilal</p>
+  </div>
+</footer>
+
+<script>
+/* Header shadow on scroll */
+const header = document.getElementById('header');
+const onScroll = () => header.classList.toggle('scrolled', window.scrollY > 12);
+onScroll();
+window.addEventListener('scroll', onScroll, { passive: true });
+
+/* Scroll reveal */
+const revealEls = document.querySelectorAll('.reveal');
+if ('IntersectionObserver' in window) {
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('in');
+        io.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.1, rootMargin: '0px 0px -50px 0px' });
+  revealEls.forEach(el => io.observe(el));
+} else {
+  revealEls.forEach(el => el.classList.add('in'));
+}
+
+/* ============ DYNAMIC COUNTRY / CURRENCY PRICING ============ */
+/*
+  Easy to edit:
+  - PK (Pakistan): Rs 300
+  - IN (India):    ₹99
+  - US / Default:  $1.99
+*/
+const CURRENCY_CONFIG = {
+  PK: { price: 'Rs 300', label: 'Pakistan · Rs 300 (PKR)', display: 'Pakistan (PKR)' },
+  IN: { price: '₹99',    label: 'India · ₹99 (INR)',       display: 'India (INR)' },
+  US: { price: '$1.99',  label: 'United States · $1.99 (USD)', display: 'United States (USD)' },
+  DEFAULT: { price: '$1.99', label: 'International · $1.99 (USD)', display: 'International (USD)' }
+};
+
+const priceEls = document.querySelectorAll('[data-price]');
+const currencyDetectedEl = document.getElementById('currencyDetected');
+const currencyBtns = document.querySelectorAll('.currency-bar [data-currency]');
+
+let detectedCountry = 'DEFAULT';
+
+function getCurrencyForCountry(code) {
+  if (code === 'PK') return CURRENCY_CONFIG.PK;
+  if (code === 'IN') return CURRENCY_CONFIG.IN;
+  if (code === 'US') return CURRENCY_CONFIG.US;
+  return CURRENCY_CONFIG.DEFAULT;
+}
+
+function applyPriceByCountry(countryCode, sourceNote) {
+  detectedCountry = countryCode || 'DEFAULT';
+  const cfg = getCurrencyForCountry(detectedCountry);
+
+  priceEls.forEach(el => {
+    el.textContent = cfg.price;
+  });
+
+  if (currencyDetectedEl) {
+    currencyDetectedEl.textContent = `Showing ${cfg.display}${sourceNote ? ' · ' + sourceNote : ''}`;
+  }
+
+  currencyBtns.forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.currency === 'AUTO' && sourceNote !== 'manual');
+  });
+}
+
+function detectCountryFromTimezone() {
+  try {
+    const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
+    if (/Kolkata|Calcutta|Mumbai|Delhi/i.test(tz)) return 'IN';
+    if (/Karachi/i.test(tz)) return 'PK';
+    if (/New_York|Los_Angeles|Chicago|Denver|Phoenix|Anchorage|Honolulu/i.test(tz)) return 'US';
+  } catch (e) {}
+  return null;
+}
+
+function detectCountryFromLocale() {
+  try {
+    const lang = (navigator.language || navigator.userLanguage || '').toLowerCase();
+    if (lang.endsWith('-in')) return 'IN';
+    if (lang.endsWith('-pk')) return 'PK';
+    if (lang.endsWith('-us')) return 'US';
+  } catch (e) {}
+  return null;
+}
+
+async function autoDetectCurrency() {
+  // 1) Fast local hints first
+  const localHint = detectCountryFromTimezone() || detectCountryFromLocale();
+  if (localHint) {
+    applyPriceByCountry(localHint, 'local region');
+  } else {
+    applyPriceByCountry('DEFAULT', 'default');
+  }
+
+  // 2) Try IP geolocation (no API key needed, CORS-enabled)
+  try {
+    const res = await fetch('https://ipwho.is/', { cache: 'no-store' });
+    if (!res.ok) throw new Error('ipwho failed');
+    const data = await res.json();
+    if (data && data.success !== false && data.country_code) {
+      const code = String(data.country_code).toUpperCase();
+      applyPriceByCountry(code, 'IP location');
+      return;
+    }
+  } catch (e) {
+    // Fallback to ipapi.co
+    try {
+      const res2 = await fetch('https://ipapi.co/json/', { cache: 'no-store' });
+      if (!res2.ok) throw new Error('ipapi failed');
+      const data2 = await res2.json();
+      if (data2 && data2.country_code) {
+        applyPriceByCountry(String(data2.country_code).toUpperCase(), 'IP location');
+        return;
+      }
+    } catch (e2) {
+      // keep local/default fallback
+    }
+  }
+}
+
+currencyBtns.forEach(btn => {
+  btn.addEventListener('click', () => {
+    const val = btn.dataset.currency;
+    if (val === 'AUTO') {
+      autoDetectCurrency();
+      return;
+    }
+    currencyBtns.forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    applyPriceByCountry(val, 'manual');
+  });
+});
+
+autoDetectCurrency();
+
+/* Mission filter */
+const filterBtns = document.querySelectorAll('.filter-btn');
+const missionCards = document.querySelectorAll('#missionGrid .mission-card');
+filterBtns.forEach(btn => {
+  btn.addEventListener('click', () => {
+    filterBtns.forEach(b => { b.classList.remove('active'); b.setAttribute('aria-selected','false'); });
+    btn.classList.add('active'); btn.setAttribute('aria-selected','true');
+    const filter = btn.dataset.filter;
+    missionCards.forEach(card => {
+      const cat = card.dataset.cat;
+      const isPremium = card.dataset.premium === 'true';
+      let show = true;
+      if (filter === 'premium') show = isPremium;
+      else if (filter !== 'all') show = cat === filter;
+      card.classList.toggle('hidden', !show);
+    });
+  });
+});
+
+/* ============ APP SCREENSHOTS (screenshot_1.jpg → screenshot_8.jpg) ============ */
+const shotCards = Array.from(document.querySelectorAll('.shot-card'));
+const shotThumbs = Array.from(document.querySelectorAll('.shot-thumb'));
+const shotPrev = document.getElementById('shotPrev');
+const shotNext = document.getElementById('shotNext');
+const shotTitle = document.getElementById('shotTitle');
+const shotDesc = document.getElementById('shotDesc');
+const shotTag = document.getElementById('shotTag');
+const shotsCountPill = document.getElementById('shotsCountPill');
+
+let activeShot = 0;
+const totalShots = shotCards.length;
+
+const shotsGridView = document.getElementById('shotsGridView');
+shotCards.forEach((card, idx) => {
+  const item = document.createElement('div');
+  item.className = 'grid-shot-item';
+
+  const img = card.querySelector('.shot-img').cloneNode(true);
+  item.appendChild(img);
+
+  const cap = document.createElement('div');
+  cap.className = 'grid-shot-cap';
+  const cleanTitle = (card.dataset.title || '').replace(/^\d+\s·\s/, '');
+  cap.innerHTML = `<span>${cleanTitle}</span><span class="stepno">${String(idx + 1).padStart(2,'0')}/08</span>`;
+  item.appendChild(cap);
+
+  item.addEventListener('click', () => openLightboxByIndex(idx));
+  shotsGridView.appendChild(item);
+});
+
+function renderShots() {
+  shotCards.forEach((card, idx) => {
+    const diff = (idx - activeShot + totalShots) % totalShots;
+    let pos = 'hidden';
+    if (diff === 0) pos = 'active';
+    else if (diff === 1) pos = 'next';
+    else if (diff === totalShots - 1) pos = 'prev';
+    card.setAttribute('data-pos', pos);
+  });
+
+  shotThumbs.forEach((t, idx) => t.classList.toggle('active', idx === activeShot));
+
+  const current = shotCards[activeShot];
+  shotTitle.textContent = current.dataset.title;
+  shotDesc.textContent = current.dataset.desc;
+  shotTag.textContent = `${String(activeShot + 1).padStart(2, '0')} / ${String(totalShots).padStart(2, '0')} · Promo Screen`;
+  shotsCountPill.textContent = `${String(activeShot + 1).padStart(2, '0')} / ${String(totalShots).padStart(2, '0')} · ${current.dataset.title.replace(/^\d+\s·\s/, '')}`;
+}
+
+function goShot(index) {
+  activeShot = (index + totalShots) % totalShots;
+  renderShots();
+}
+
+shotPrev.addEventListener('click', () => goShot(activeShot - 1));
+shotNext.addEventListener('click', () => goShot(activeShot + 1));
+shotThumbs.forEach(thumb => thumb.addEventListener('click', () => goShot(Number(thumb.dataset.shot))));
+
+shotCards.forEach((card, idx) => {
+  card.addEventListener('click', () => {
+    if (idx !== activeShot) goShot(idx);
+    else openLightboxByIndex(idx);
+  });
+});
+
+const btnCarouselView = document.getElementById('btnCarouselView');
+const btnGridView = document.getElementById('btnGridView');
+const carouselWrap = document.getElementById('carouselWrap');
+
+btnCarouselView.addEventListener('click', () => {
+  btnCarouselView.classList.add('active');
+  btnGridView.classList.remove('active');
+  btnCarouselView.setAttribute('aria-selected','true');
+  btnGridView.setAttribute('aria-selected','false');
+  carouselWrap.classList.remove('hidden');
+  shotsGridView.classList.remove('active');
+});
+
+btnGridView.addEventListener('click', () => {
+  btnGridView.classList.add('active');
+  btnCarouselView.classList.remove('active');
+  btnGridView.setAttribute('aria-selected','true');
+  btnCarouselView.setAttribute('aria-selected','false');
+  carouselWrap.classList.add('hidden');
+  shotsGridView.classList.add('active');
+});
+
+const lightbox = document.getElementById('shotLightbox');
+const lightboxContent = document.getElementById('lightboxContent');
+const lightboxTitle = document.getElementById('lightboxTitle');
+const lightboxDesc = document.getElementById('lightboxDesc');
+const lightboxClose = document.getElementById('lightboxClose');
+
+function openLightboxByIndex(idx) {
+  const card = shotCards[idx];
+  if (!card) return;
+  lightboxContent.innerHTML = '';
+  lightboxContent.appendChild(card.querySelector('.shot-img').cloneNode(true));
+  lightboxTitle.textContent = card.dataset.title;
+  lightboxDesc.textContent = card.dataset.desc;
+  lightbox.classList.add('open');
+  lightbox.setAttribute('aria-hidden', 'false');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeLightbox() {
+  lightbox.classList.remove('open');
+  lightbox.setAttribute('aria-hidden', 'true');
+  document.body.style.overflow = '';
+}
+
+lightboxClose.addEventListener('click', closeLightbox);
+lightbox.addEventListener('click', (e) => { if (e.target === lightbox) closeLightbox(); });
+
+document.addEventListener('keydown', (e) => {
+  if (lightbox.classList.contains('open')) {
+    if (e.key === 'Escape') closeLightbox();
+    if (e.key === 'ArrowLeft') { closeLightbox(); goShot(activeShot - 1); }
+    if (e.key === 'ArrowRight') { closeLightbox(); goShot(activeShot + 1); }
+    return;
+  }
+  if (e.key === 'ArrowLeft') goShot(activeShot - 1);
+  if (e.key === 'ArrowRight') goShot(activeShot + 1);
+});
+
+renderShots();
+
+/* ============ INTERACTIVE WAKE UP CHECK ============ */
+const delayBtns = document.querySelectorAll('[data-delay]');
+const windowBtns = document.querySelectorAll('[data-window]');
+const delayVal = document.getElementById('delayVal');
+const windowVal = document.getElementById('windowVal');
+const stageScheduleTag = document.getElementById('stageScheduleTag');
+const dialBig = document.getElementById('dialBig');
+const dialProgress = document.getElementById('dialProgress');
+const stepCheckTitle = document.getElementById('stepCheckTitle');
+const stepCheckDesc = document.getElementById('stepCheckDesc');
+
+let currentDelay = 10;
+let currentWindow = 1;
+
+function updateWakeUpStage() {
+  delayVal.textContent = `${currentDelay} minutes`;
+  windowVal.textContent = `${currentWindow} minute${currentWindow > 1 ? 's' : ''}`;
+  stageScheduleTag.textContent = `+${currentDelay} min follow-up · ${currentWindow} min confirm`;
+  dialBig.textContent = `${String(currentDelay).padStart(2,'0')}:00`;
+  stepCheckTitle.textContent = `2. Wake Up Check (+${currentDelay} min)`;
+  stepCheckDesc.textContent = `Confirm you're awake within ${currentWindow} minute${currentWindow > 1 ? 's' : ''} — otherwise the alarm returns.`;
+  const circumference = 408.4;
+  const progressMap = { 5: 0.22, 10: 0.48, 15: 0.72 };
+  dialProgress.style.strokeDashoffset = circumference * (progressMap[currentDelay] ?? 0.48);
+}
+
+delayBtns.forEach(btn => btn.addEventListener('click', () => {
+  delayBtns.forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  currentDelay = Number(btn.dataset.delay);
+  updateWakeUpStage();
+}));
+
+windowBtns.forEach(btn => btn.addEventListener('click', () => {
+  windowBtns.forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  currentWindow = Number(btn.dataset.window);
+  updateWakeUpStage();
+}));
+
+updateWakeUpStage();
+
+/* Only one FAQ open at a time */
+const faqs = document.querySelectorAll('details.faq');
+faqs.forEach(faq => {
+  faq.addEventListener('toggle', () => {
+    if (faq.open) faqs.forEach(other => { if (other !== faq) other.open = false; });
+  });
+});
+</script>
+</body>
+</html>
