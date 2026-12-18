@@ -67,6 +67,20 @@ ul,ol{margin:0;padding:0;list-style:none;}
 ::-webkit-scrollbar-track{background:#07080d;}
 ::-webkit-scrollbar-thumb{background:linear-gradient(180deg,var(--amber),var(--amber-2));border-radius:100px;border:2px solid #07080d;}
 
+/* ============ CHRISTMAS SNOW CANVAS ============ */
+#christmasSnow{
+  position:fixed;
+  inset:0;
+  width:100%;
+  height:100%;
+  pointer-events:none;
+  z-index:1;
+}
+header, section, footer{
+  position:relative;
+  z-index:2;
+}
+
 /* ============ LAYOUT ============ */
 .wrap{width:100%;max-width:var(--maxw);margin-inline:auto;padding-inline:24px;}
 .section-pad{padding:112px 0;position:relative;}
@@ -348,7 +362,7 @@ h1.hero-title{
   display:flex;
   align-items:center;
   justify-content:center;
-  padding:10px;                     /* keeps image smaller than the box */
+  padding:10px;
   background:linear-gradient(145deg, var(--accent), color-mix(in srgb, var(--accent) 72%, #000));
   box-shadow:
     0 14px 30px -10px var(--accent),
@@ -363,13 +377,12 @@ h1.hero-title{
   height:64%;
   max-width:38px;
   max-height:38px;
-  object-fit:contain;               /* never crops or stretches */
+  object-fit:contain;
   display:block;
   border-radius:8px;
   filter:drop-shadow(0 2px 5px rgba(0,0,0,.32));
 }
 
-/* Hide broken/empty placeholder until real images are added */
 .mission-img[src=""]{
   display:none;
 }
@@ -842,7 +855,7 @@ details.faq summary::after{content:'';flex-shrink:0;width:14px;height:14px;backg
 details.faq[open] summary::after{transform:rotate(135deg);}
 .faq-body{padding:0 0 22px;font-size:.95rem;color:var(--muted);line-height:1.7;max-width:65ch;}
 
-/* ============ SUPPORT SECTION (NEW) ============ */
+/* ============ SUPPORT SECTION ============ */
 .support-section{
   position:relative;
   overflow:hidden;
@@ -1077,10 +1090,14 @@ footer{border-top:1px solid var(--line);padding:42px 0;background:rgba(0,0,0,.38
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.001ms !important;animation-iteration-count:1 !important;transition-duration:.001ms !important;scroll-behavior:auto !important;}
   .reveal{opacity:1;transform:none;}
+  #christmasSnow{display:none;}
 }
 </style>
 </head>
 <body id="top">
+
+<!-- ================= CHRISTMAS SNOW CANVAS ================= -->
+<canvas id="christmasSnow" aria-hidden="true"></canvas>
 
 <!-- ================= HEADER ================= -->
 <header id="header">
@@ -1811,7 +1828,7 @@ footer{border-top:1px solid var(--line);padding:42px 0;background:rgba(0,0,0,.38
   </div>
 </section>
 
-<!-- ================= SUPPORT SECTION (NEW) ================= -->
+<!-- ================= SUPPORT SECTION ================= -->
 <section class="support-section section-pad" id="support">
   <div class="wrap support-inner">
     <div class="center reveal">
@@ -2310,7 +2327,6 @@ async function copySupportEmail() {
     if (navigator.clipboard && window.isSecureContext) {
       await navigator.clipboard.writeText(SUPPORT_EMAIL);
     } else {
-      // Fallback for non-HTTPS / older browsers
       const ta = document.createElement('textarea');
       ta.value = SUPPORT_EMAIL;
       ta.setAttribute('readonly', '');
@@ -2327,12 +2343,606 @@ async function copySupportEmail() {
     setCopiedState();
     showCopyToast();
   } catch (err) {
-    // Last-resort prompt fallback
     window.prompt('Copy this email:', SUPPORT_EMAIL);
   }
 }
 
 copyEmailBtn.addEventListener('click', copySupportEmail);
+
+/* ============================================================
+   CHRISTMAS SNOWFALL SYSTEM
+   Snowflakes + Gift Packs + Christmas Trees + Ornaments +
+   Stars + Candy Canes + Snowmen falling behind page content
+   ============================================================ */
+(function initChristmasSnow(){
+  const canvas = document.getElementById('christmasSnow');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
+
+  const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  let W = 0, H = 0, DPR = 1;
+  let flakes = [];
+  let items = [];
+  let lastTime = 0;
+  let rafId = null;
+  let running = true;
+
+  const rand = (min, max) => Math.random() * (max - min) + min;
+  const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+
+  const GIFT_COLORS = [
+    { body:'#e53935', ribbon:'#ffd54f', bow:'#ffd54f' },
+    { body:'#2e7d32', ribbon:'#fff8e1', bow:'#ffd54f' },
+    { body:'#1565c0', ribbon:'#ffd54f', bow:'#ffffff' },
+    { body:'#ad1457', ribbon:'#ffe082', bow:'#ffd54f' },
+    { body:'#6a1b9a', ribbon:'#ffd54f', bow:'#fff' }
+  ];
+  const ORNAMENT_COLORS = ['#e53935','#ffb300','#43a047','#1e88e5','#d81b60','#8e24aa','#fb8c00'];
+
+  function resize(){
+    W = window.innerWidth;
+    H = window.innerHeight;
+    DPR = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.floor(W * DPR);
+    canvas.height = Math.floor(H * DPR);
+    canvas.style.width = W + 'px';
+    canvas.style.height = H + 'px';
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    buildParticles();
+  }
+
+  function makeFlake(init){
+    const size = Math.random() < 0.16 ? rand(3.8, 5.8) : rand(1.4, 3.4);
+    const depth = size / 5.8;
+    return {
+      type: 'flake',
+      x: rand(-40, W + 40),
+      y: init ? rand(-20, H) : rand(-80, -10),
+      size,
+      speed: rand(22, 58) * (0.55 + depth),
+      drift: rand(-14, 14),
+      swayAmp: rand(10, 34),
+      swayFreq: rand(0.5, 1.4),
+      phase: rand(0, Math.PI * 2),
+      alpha: rand(0.45, 0.95) * (0.55 + depth * 0.6),
+      rotation: rand(0, Math.PI * 2),
+      rotSpeed: rand(-0.8, 0.8),
+      arm: size > 3.6
+    };
+  }
+
+  function makeItem(kind, init){
+    const y = init ? rand(-H * 0.2, H) : rand(-180, -40);
+    let size, speed;
+    switch(kind){
+      case 'gift':
+        size = rand(16, 28);
+        speed = rand(18, 38);
+        break;
+      case 'tree':
+        size = rand(24, 40);
+        speed = rand(15, 28);
+        break;
+      case 'ornament':
+        size = rand(10, 17);
+        speed = rand(22, 44);
+        break;
+      case 'star':
+        size = rand(9, 16);
+        speed = rand(20, 42);
+        break;
+      case 'candy':
+        size = rand(10, 15);
+        speed = rand(20, 40);
+        break;
+      case 'snowman':
+      default:
+        size = rand(22, 31);
+        speed = rand(16, 30);
+        break;
+    }
+    return {
+      type: kind,
+      x: rand(-20, W + 20),
+      y,
+      size,
+      speed,
+      drift: rand(-8, 8),
+      swayAmp: rand(16, 52),
+      swayFreq: rand(0.4, 1.05),
+      phase: rand(0, Math.PI * 2),
+      rotation: rand(-0.45, 0.45),
+      rotSpeed: rand(-0.35, 0.35),
+      alpha: rand(0.72, 0.96),
+      color: pick(ORNAMENT_COLORS),
+      gift: pick(GIFT_COLORS)
+    };
+  }
+
+  function buildParticles(){
+    flakes = [];
+    items = [];
+
+    const flakeCount = Math.min(150, Math.max(70, Math.floor(W / 13)));
+    for (let i = 0; i < flakeCount; i++) flakes.push(makeFlake(true));
+
+    const plan = [
+      ['gift', 5],
+      ['tree', 2],
+      ['ornament', 6],
+      ['star', 4],
+      ['candy', 2],
+      ['snowman', 2]
+    ];
+
+    plan.forEach(([kind, count]) => {
+      for (let i = 0; i < count; i++) items.push(makeItem(kind, true));
+    });
+
+    if (reduceMotion) {
+      // static gentle snow only
+      flakes = flakes.slice(0, 45);
+      items = [];
+    }
+  }
+
+  function rr(ctx, x, y, w, h, r){
+    const rad = Math.min(r, w / 2, h / 2);
+    ctx.beginPath();
+    ctx.moveTo(x + rad, y);
+    ctx.lineTo(x + w - rad, y);
+    ctx.quadraticCurveTo(x + w, y, x + w, y + rad);
+    ctx.lineTo(x + w, y + h - rad);
+    ctx.quadraticCurveTo(x + w, y + h, x + w - rad, y + h);
+    ctx.lineTo(x + rad, y + h);
+    ctx.quadraticCurveTo(x, y + h, x, y + h - rad);
+    ctx.lineTo(x, y + rad);
+    ctx.quadraticCurveTo(x, y, x + rad, y);
+    ctx.closePath();
+  }
+
+  function drawSnowflake(p){
+    ctx.save();
+    ctx.translate(p.x, p.y);
+    ctx.rotate(p.rotation);
+    ctx.globalAlpha = p.alpha;
+    ctx.fillStyle = '#ffffff';
+    ctx.shadowColor = 'rgba(220, 235, 255, .65)';
+    ctx.shadowBlur = p.arm ? 10 : 6;
+
+    ctx.beginPath();
+    ctx.arc(0, 0, p.size, 0, Math.PI * 2);
+    ctx.fill();
+
+    if (p.arm) {
+      ctx.shadowBlur = 0;
+      ctx.strokeStyle = 'rgba(255,255,255,.85)';
+      ctx.lineWidth = Math.max(0.8, p.size * 0.22);
+      ctx.lineCap = 'round';
+      for (let i = 0; i < 6; i++) {
+        const a = (Math.PI / 3) * i;
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(Math.cos(a) * p.size * 1.55, Math.sin(a) * p.size * 1.55);
+        ctx.stroke();
+        // tiny branches
+        const bx = Math.cos(a) * p.size * 1.05;
+        const by = Math.sin(a) * p.size * 1.05;
+        ctx.beginPath();
+        ctx.moveTo(bx, by);
+        ctx.lineTo(bx + Math.cos(a + 0.9) * p.size * 0.45, by + Math.sin(a + 0.9) * p.size * 0.45);
+        ctx.moveTo(bx, by);
+        ctx.lineTo(bx + Math.cos(a - 0.9) * p.size * 0.45, by + Math.sin(a - 0.9) * p.size * 0.45);
+        ctx.stroke();
+      }
+    }
+    ctx.restore();
+  }
+
+  function drawGift(p){
+    const s = p.size;
+    ctx.save();
+    ctx.translate(p.x, p.y);
+    ctx.rotate(p.rotation);
+    ctx.globalAlpha = p.alpha;
+    ctx.shadowColor = 'rgba(0,0,0,.35)';
+    ctx.shadowBlur = 8;
+    ctx.shadowOffsetY = 3;
+
+    // box
+    ctx.fillStyle = p.gift.body;
+    rr(ctx, -s * 0.58, -s * 0.42, s * 1.16, s * 0.98, s * 0.14);
+    ctx.fill();
+
+    // lid
+    ctx.fillStyle = 'rgba(255,255,255,.18)';
+    rr(ctx, -s * 0.64, -s * 0.5, s * 1.28, s * 0.24, s * 0.1);
+    ctx.fill();
+
+    // ribbon vertical
+    ctx.shadowColor = 'transparent';
+    ctx.fillStyle = p.gift.ribbon;
+    ctx.fillRect(-s * 0.1, -s * 0.5, s * 0.2, s * 1.06);
+    // ribbon horizontal
+    ctx.fillRect(-s * 0.58, -s * 0.16, s * 1.16, s * 0.18);
+
+    // bow loops
+    ctx.fillStyle = p.gift.bow;
+    ctx.beginPath();
+    ctx.ellipse(-s * 0.24, -s * 0.56, s * 0.26, s * 0.18, -0.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.ellipse(s * 0.24, -s * 0.56, s * 0.26, s * 0.18, 0.5, 0, Math.PI * 2);
+    ctx.fill();
+    // bow center
+    ctx.fillStyle = p.gift.body;
+    ctx.beginPath();
+    ctx.arc(0, -s * 0.52, s * 0.1, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.restore();
+  }
+
+  function drawTree(p){
+    const s = p.size;
+    ctx.save();
+    ctx.translate(p.x, p.y);
+    ctx.rotate(p.rotation);
+    ctx.globalAlpha = p.alpha;
+    ctx.shadowColor = 'rgba(0,0,0,.3)';
+    ctx.shadowBlur = 8;
+    ctx.shadowOffsetY = 3;
+
+    // trunk
+    ctx.fillStyle = '#5d3a1a';
+    ctx.fillRect(-s * 0.1, s * 0.38, s * 0.2, s * 0.3);
+
+    // tiers
+    const tiers = [
+      { y: 0.38, w: 0.95, h: 0.55, c: '#1b5e20' },
+      { y: 0.02, w: 0.75, h: 0.55, c: '#2e7d32' },
+      { y: -0.34, w: 0.55, h: 0.5, c: '#388e3c' }
+    ];
+    tiers.forEach(t => {
+      ctx.fillStyle = t.c;
+      ctx.beginPath();
+      ctx.moveTo(0, (t.y - t.h) * s);
+      ctx.lineTo((t.w / 2) * s, t.y * s);
+      ctx.lineTo(-(t.w / 2) * s, t.y * s);
+      ctx.closePath();
+      ctx.fill();
+      // snow tip
+      ctx.strokeStyle = 'rgba(255,255,255,.8)';
+      ctx.lineWidth = Math.max(1, s * 0.045);
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(-(t.w * 0.26) * s, (t.y - t.h * 0.18) * s);
+      ctx.lineTo((t.w * 0.26) * s, (t.y - t.h * 0.18) * s);
+      ctx.stroke();
+    });
+
+    // ornaments dots
+    ctx.shadowColor = 'transparent';
+    const dots = [
+      [-0.22, 0.24, '#ffd54f'], [0.22, 0.22, '#e53935'], [0, 0.15, '#fff'],
+      [-0.14, -0.12, '#ff7043'], [0.15, -0.14, '#ffd54f'], [0, -0.24, '#e53935']
+    ];
+    dots.forEach(([dx, dy, c]) => {
+      ctx.fillStyle = c;
+      ctx.beginPath();
+      ctx.arc(dx * s, dy * s, Math.max(1.2, s * 0.055), 0, Math.PI * 2);
+      ctx.fill();
+    });
+
+    // star on top
+    drawStarShape(ctx, 0, -0.56 * s, s * 0.14, '#ffd54f', 5, true);
+
+    ctx.restore();
+  }
+
+  function drawStarShape(ctx, cx, cy, outerR, color, points = 5, glow = false){
+    ctx.save();
+    ctx.translate(cx, cy);
+    if (glow) {
+      ctx.shadowColor = 'rgba(255, 213, 79, .9)';
+      ctx.shadowBlur = 10;
+    }
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    for (let i = 0; i < points * 2; i++) {
+      const r = i % 2 === 0 ? outerR : outerR * 0.44;
+      const a = (Math.PI / points) * i - Math.PI / 2;
+      const x = Math.cos(a) * r;
+      const y = Math.sin(a) * r;
+      if (i === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    }
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function drawOrnament(p){
+    const s = p.size;
+    ctx.save();
+    ctx.translate(p.x, p.y);
+    ctx.rotate(p.rotation);
+    ctx.globalAlpha = p.alpha;
+    ctx.shadowColor = 'rgba(0,0,0,.3)';
+    ctx.shadowBlur = 7;
+    ctx.shadowOffsetY = 2;
+
+    // string
+    ctx.strokeStyle = 'rgba(255,255,255,.55)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(0, -s * 0.95);
+    ctx.lineTo(0, -s * 0.58);
+    ctx.stroke();
+
+    // cap
+    ctx.fillStyle = '#ffd54f';
+    rr(ctx, -s * 0.16, -s * 0.62, s * 0.32, s * 0.18, s * 0.05);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(0, -s * 0.68, s * 0.13, 0, Math.PI * 2);
+    ctx.strokeStyle = '#ffd54f';
+    ctx.lineWidth = Math.max(1, s * 0.08);
+    ctx.stroke();
+
+    // ball
+    ctx.shadowColor = 'transparent';
+    ctx.fillStyle = p.color;
+    ctx.beginPath();
+    ctx.arc(0, 0, s * 0.55, 0, Math.PI * 2);
+    ctx.fill();
+
+    // highlight
+    ctx.fillStyle = 'rgba(255,255,255,.38)';
+    ctx.beginPath();
+    ctx.ellipse(-s * 0.18, -s * 0.2, s * 0.16, s * 0.1, -0.6, 0, Math.PI * 2);
+    ctx.fill();
+
+    // stripe
+    ctx.strokeStyle = 'rgba(255,255,255,.45)';
+    ctx.lineWidth = Math.max(1, s * 0.06);
+    ctx.beginPath();
+    ctx.arc(0, 0, s * 0.42, 0.35, 2.35);
+    ctx.stroke();
+
+    ctx.restore();
+  }
+
+  function drawStarItem(p){
+    const s = p.size;
+    ctx.save();
+    ctx.translate(p.x, p.y);
+    ctx.rotate(p.rotation);
+    ctx.globalAlpha = p.alpha * (0.78 + 0.22 * Math.sin(p.phase * 2 + performance.now() / 600));
+    drawStarShape(ctx, 0, 0, s * 0.58, '#ffd54f', 5, true);
+    ctx.restore();
+  }
+
+  function drawCandy(p){
+    const s = p.size;
+    ctx.save();
+    ctx.translate(p.x, p.y);
+    ctx.rotate(p.rotation);
+    ctx.globalAlpha = p.alpha;
+    ctx.shadowColor = 'rgba(0,0,0,.25)';
+    ctx.shadowBlur = 6;
+    ctx.shadowOffsetY = 2;
+
+    // stick
+    ctx.strokeStyle = '#fff8e1';
+    ctx.lineWidth = s * 0.28;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(0, s * 0.55);
+    ctx.lineTo(0, -s * 0.15);
+    ctx.stroke();
+
+    // hook
+    ctx.beginPath();
+    ctx.arc(-s * 0.26, -s * 0.15, s * 0.26, 0, Math.PI, true);
+    ctx.stroke();
+
+    // red stripes along straight section
+    ctx.shadowColor = 'transparent';
+    ctx.strokeStyle = '#e53935';
+    ctx.lineWidth = s * 0.16;
+    for (let i = -1; i <= 1; i++) {
+      ctx.beginPath();
+      ctx.moveTo(-s * 0.1, i * s * 0.26 + s * 0.12);
+      ctx.lineTo(s * 0.1, i * s * 0.26 - s * 0.04);
+      ctx.stroke();
+    }
+    // hook stripes
+    ctx.lineWidth = s * 0.1;
+    for (let a = 0.3; a < Math.PI - 0.2; a += 0.55) {
+      const x1 = -s * 0.26 + Math.cos(Math.PI - a) * s * 0.26;
+      const y1 = -s * 0.15 - Math.sin(a) * s * 0.26;
+      const x2 = -s * 0.26 + Math.cos(Math.PI - a - 0.18) * s * 0.26;
+      const y2 = -s * 0.15 - Math.sin(a + 0.18) * s * 0.26;
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x2, y2);
+      ctx.stroke();
+    }
+
+    ctx.restore();
+  }
+
+  function drawSnowman(p){
+    const s = p.size;
+    ctx.save();
+    ctx.translate(p.x, p.y);
+    ctx.rotate(p.rotation * 0.5);
+    ctx.globalAlpha = p.alpha;
+    ctx.shadowColor = 'rgba(0,0,0,.25)';
+    ctx.shadowBlur = 8;
+    ctx.shadowOffsetY = 3;
+
+    // body bottom
+    ctx.fillStyle = '#f7fbff';
+    ctx.beginPath();
+    ctx.arc(0, s * 0.22, s * 0.46, 0, Math.PI * 2);
+    ctx.fill();
+    // body middle
+    ctx.beginPath();
+    ctx.arc(0, -s * 0.2, s * 0.34, 0, Math.PI * 2);
+    ctx.fill();
+    // head
+    ctx.beginPath();
+    ctx.arc(0, -s * 0.6, s * 0.24, 0, Math.PI * 2);
+    ctx.fill();
+
+    // hat
+    ctx.fillStyle = '#212121';
+    ctx.fillRect(-s * 0.22, -s * 0.86, s * 0.44, s * 0.1);
+    ctx.fillRect(-s * 0.14, -s * 1.05, s * 0.28, s * 0.22);
+
+    // scarf
+    ctx.strokeStyle = '#e53935';
+    ctx.lineWidth = Math.max(1.5, s * 0.07);
+    ctx.beginPath();
+    ctx.moveTo(-s * 0.22, -s * 0.4);
+    ctx.lineTo(s * 0.22, -s * 0.4);
+    ctx.stroke();
+
+    // eyes
+    ctx.fillStyle = '#111';
+    ctx.beginPath(); ctx.arc(-s * 0.08, -s * 0.64, s * 0.03, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(s * 0.08, -s * 0.64, s * 0.03, 0, Math.PI * 2); ctx.fill();
+    // carrot nose
+    ctx.fillStyle = '#fb8c00';
+    ctx.beginPath();
+    ctx.moveTo(0, -s * 0.58);
+    ctx.lineTo(s * 0.16, -s * 0.54);
+    ctx.lineTo(0, -s * 0.52);
+    ctx.closePath();
+    ctx.fill();
+
+    // buttons
+    ctx.fillStyle = '#111';
+    ctx.beginPath(); ctx.arc(0, -s * 0.2, s * 0.035, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(0, s * 0.02, s * 0.035, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(0, s * 0.24, s * 0.035, 0, Math.PI * 2); ctx.fill();
+
+    // stick arms
+    ctx.strokeStyle = '#6d4c41';
+    ctx.lineWidth = Math.max(1.2, s * 0.045);
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(-s * 0.3, -s * 0.12);
+    ctx.lineTo(-s * 0.62, -s * 0.3);
+    ctx.moveTo(s * 0.3, -s * 0.12);
+    ctx.lineTo(s * 0.62, -s * 0.3);
+    ctx.stroke();
+
+    ctx.restore();
+  }
+
+  function drawItem(p){
+    switch(p.type){
+      case 'gift': drawGift(p); break;
+      case 'tree': drawTree(p); break;
+      case 'ornament': drawOrnament(p); break;
+      case 'star': drawStarItem(p); break;
+      case 'candy': drawCandy(p); break;
+      case 'snowman': drawSnowman(p); break;
+    }
+  }
+
+  function updateAndDraw(dt){
+    ctx.clearRect(0, 0, W, H);
+
+    // Snowflakes
+    for (let i = 0; i < flakes.length; i++) {
+      const p = flakes[i];
+      p.phase += p.swayFreq * dt;
+      p.y += p.speed * dt;
+      p.x += (p.drift + Math.sin(p.phase) * p.swayAmp) * dt;
+      p.rotation += p.rotSpeed * dt;
+
+      if (p.y > H + 30) {
+        p.y = rand(-80, -20);
+        p.x = rand(-40, W + 40);
+      }
+      if (p.x < -60) p.x = W + 40;
+      if (p.x > W + 60) p.x = -40;
+
+      drawSnowflake(p);
+    }
+
+    // Gift packs, trees, ornaments, stars, candy, snowmen
+    for (let i = 0; i < items.length; i++) {
+      const p = items[i];
+      p.phase += p.swayFreq * dt;
+      p.y += p.speed * dt;
+      p.x += (p.drift + Math.sin(p.phase) * p.swayAmp * 0.55) * dt;
+      p.rotation += p.rotSpeed * dt;
+
+      if (p.y > H + 70) {
+        p.y = rand(-160, -40);
+        p.x = rand(-20, W + 20);
+        // refresh color for variety
+        p.color = pick(ORNAMENT_COLORS);
+        p.gift = pick(GIFT_COLORS);
+      }
+      if (p.x < -80) p.x = W + 40;
+      if (p.x > W + 80) p.x = -40;
+
+      drawItem(p);
+    }
+  }
+
+  function loop(now){
+    if (!running) return;
+    if (!lastTime) lastTime = now;
+    const dt = Math.min(0.05, (now - lastTime) / 1000);
+    lastTime = now;
+    updateAndDraw(dt);
+    rafId = requestAnimationFrame(loop);
+  }
+
+  function start(){
+    resize();
+    if (reduceMotion) {
+      // draw static snow
+      updateAndDraw(0);
+      return;
+    }
+    running = true;
+    lastTime = 0;
+    if (rafId) cancelAnimationFrame(rafId);
+    rafId = requestAnimationFrame(loop);
+  }
+
+  window.addEventListener('resize', () => {
+    // debounce lightly
+    clearTimeout(window.__snowResizeTimer);
+    window.__snowResizeTimer = setTimeout(start, 160);
+  });
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) {
+      running = false;
+      if (rafId) cancelAnimationFrame(rafId);
+      rafId = null;
+    } else {
+      if (!reduceMotion) {
+        running = true;
+        lastTime = 0;
+        rafId = requestAnimationFrame(loop);
+      }
+    }
+  });
+
+  start();
+})();
 </script>
 </body>
 </html>
